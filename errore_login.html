@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="refresh" content="4;url={{ url_destinazione }}">
+    <title>{{ titolo }}</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7f6;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .card {
+            background: white;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            text-align: center;
+            max-width: 440px;
+            width: 100%;
+        }
+        
+        /* Icona dinamica in base al tipo di errore */
+        .error-icon {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            margin: 0 auto 20px auto;
+            font-weight: bold;
+        }
+
+        /* Stile se l'utente non esiste (Avviso/Arancione) */
+        .tipo-registrazione {
+            background-color: #fff3cd;
+            color: #856404;
+        }
+
+        /* Stile se la password è errata (Errore/Rosso) */
+        .tipo-login {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+
+        h1 {
+            color: #333;
+            font-size: 24px;
+            margin-bottom: 15px;
+        }
+        p {
+            color: #666;
+            font-size: 16px;
+            line-height: 1.5;
+            margin: 0 0 10px 0;
+        }
+        .redirect-text {
+            font-size: 13px;
+            color: #999;
+            margin-top: 25px;
+        }
+        
+        /* Animazione Spinner */
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+            margin: 15px auto 0 auto;
+        }
+        
+        .spinner-registrazione { border-top: 3px solid #e67e22; }
+        .spinner-login { border-top: 3px solid #dc3545; }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        {% if tipo_errore == 'registrazione' %}
+            <div class="error-icon tipo-registrazione">?</div>
+        {% else %}
+            <div class="error-icon tipo-login">!</div>
+        {% endif %}
+        
+        <h1>{{ titolo }}</h1>
+        <p>{{ messaggio | safe }}</p>
+        
+        <div class="spinner spinner-{{ tipo_errore }}"></div>
+        <p class="redirect-text">{{ sottotitolo }}</p>
+    </div>
+
+</body>
+</html>

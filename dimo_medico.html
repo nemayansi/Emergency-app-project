@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Emergency App - Area Medico</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root { 
+            --green-main: #065f46; 
+            --green-dark: #044e3a; 
+            --green-light: #ecfdf5; /* Verde più chiaro richiesto */
+            --red-main: #c53030;
+        }
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #f9fafb; }
+        .text-green-custom { color: var(--green-main); }
+        .bg-green-light { background-color: var(--green-light); }
+        .btn-green { background-color: var(--green-main); color: #fff; padding: 0.6rem 1.2rem; border-radius: 0.75rem; font-weight: 700; transition: background 0.2s; }
+        .btn-green:hover { background-color: var(--green-dark); }
+        .text-red-logo { color: var(--red-main); }
+    </style>
+</head>
+<body>
+
+    <!-- Header con logo rosso a sinistra e login/registrazione a destra -->
+    <header class="bg-white border-b border-green-200 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 h-20 flex items-center justify-between">
+            <!-- Logo a sinistra -->
+            <div class="flex items-center gap-4">
+                <a href="{{ url_for('mostra_index') }}" class="text-slate-400 hover:text-green-700 transition-colors">
+                    <i class="fa-solid fa-arrow-left text-lg"></i>
+                </a>
+                
+                <div class="flex items-center gap-2">
+                    <div class="h-10 w-10 bg-white rounded-xl flex items-center justify-center font-bold">
+                        <img src="/Styles/logo.png" alt="Logo" class="h-12 w-12 object-contain" onerror="this.src='https://placehold.co/100x100?text=Logo'">
+                    </div>
+                    <span class="text-xl font-extrabold tracking-tight">EMERGENCY <span class="text-emerald-600">APP</span></span>
+                </div>
+            </div>
+            
+            <!-- Login/Registrazione a destra -->
+            <nav class="flex items-center gap-4 text-sm font-bold">
+                <a href="{{ url_for('mostra_login_medico') }}" class="text-slate-600 hover:text-green-800">Login Medico</a>
+                <a href="{{ url_for('mostra_registrazione_medico') }}" class="btn-green">Registrazione Medico</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Contenuto principale con tema verde chiaro -->
+    <main class="bg-green-light py-16">
+        <section class="max-w-7xl mx-auto px-4 grid md:grid-cols-2 gap-12 items-center">
+            <div>
+                <h1 class="text-4xl font-black text-slate-900 mb-6">Supporto professionale per il <span class="text-green-custom">tuo studio medico</span></h1>
+                <p class="text-lg text-slate-700 mb-8">
+                    La nostra piattaforma verde è progettata per semplificare il rapporto medico-paziente. Gestisci le richieste in modo efficiente, visiona i sintomi e ottimizza i tempi di visita.
+                </p>
+                <div class="flex gap-4">
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-green-100">
+                        <i class="fa-solid fa-stethoscope text-2xl text-green-700 mb-2"></i>
+                        <h3 class="font-bold">Anamnesi digitale</h3>
+                    </div>
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-green-100">
+                        <i class="fa-solid fa-file-prescription text-2xl text-green-700 mb-2"></i>
+                        <h3 class="font-bold">Ricette veloci</h3>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Area Foto -->
+           <div class="grid grid-cols-2 gap-4">
+                <!-- Prima card -->
+                <div class="h-64 bg-slate-200 rounded-3xl border-4 border-white shadow-lg overflow-hidden">
+                    <img src="/Styles/foto.png" alt="Una dottoressa che naviga in emergency app" class="w-full h-full object-cover">
+                </div>
+
+                <!-- Seconda card -->
+                <div class="h-64 bg-slate-200 rounded-3xl flex items-center justify-center text-slate-500 italic border-4 border-white shadow-lg mt-10 overflow-hidden">
+                    <img src="/Styles/foto2.png" alt="foto promozionale" class="w-full h-full object-cover rounded-3xl">
+                </div>
+            </div>
+        </section>
+    </main>
+
+</body>
+</html>

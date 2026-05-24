@@ -1,0 +1,14 @@
+<header class="fixed top-0 left-0 w-full z-50 bg-white border-b border-emerald-100 p-4 shadow-sm">
+    <div class="max-w-7xl mx-auto flex justify-between items-center">
+        <div class="flex items-center gap-2">
+            <div class="h-10 w-10 bg-white rounded-xl flex items-center justify-center font-bold">
+                <img src="/Styles/logo.png" alt="Logo" class="h-10 w-10 object-contain" onerror="this.src='https://placehold.co/100x100?text=Logo'">
+            </div>
+            <span class="text-xl font-extrabold tracking-tight">EMERGENCY <span class="text-red-600">APP</span></span>
+        </div>
+
+        <a href="{{ url_for('mostra_index') }}" class="text-slate-600 hover:text-red-600 transition-colors font-semibold flex items-center gap-2">
+            <i class="fa-solid fa-arrow-left"></i> Torna alla pagina principale
+        </a>
+    </div>
+</header>

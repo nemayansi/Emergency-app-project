@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registrazione Medico - Emergency App</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="{{ url_for('static', filename='medico.js') }}"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/choices.js/public/assets/styles/choices.min.css"/>
+    <script src="https://cdn.jsdelivr.net/npm/choices.js/public/assets/scripts/choices.min.js"></script>
+    <style>
+        body { 
+            font-family: 'Plus Jakarta Sans', sans-serif; 
+            background-color: #f9fafb; 
+        }
+        .bg-green-main { background-color: #065f46; }
+        .bg-green-main:hover { background-color: #044e3a; }
+        .text-green-custom { color: #065f46; }
+    </style>
+</head>
+
+<body class="bg-slate-50 min-h-screen flex flex-col items-center p-4">
+    {% include 'medical.html' %}
+
+    <div class="mt-16 mb-auto max-w-2xl w-full bg-white p-8 rounded-3xl shadow-xl border border-green-100">
+        <div class="mb-8">
+            <h2 class="text-3xl font-black text-slate-900">Registrazione Medico</h2>
+            <p class="text-slate-500 mt-2">Inizia a gestire i tuoi pazienti con Emergency App</p>
+        </div>
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="messaggi-flash">
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }}" style="padding: 15px; background-color: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; border-radius: 5px; margin-bottom: 20px;">
+                        {{ message }}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+       <form action="/register-medico-endpoint" method="POST" class="grid md:grid-cols-2 gap-4">
+            <div>
+                <label class="block text-sm font-bold text-slate-700 mb-1">Nome</label>
+                <input type="text" name="nome" required class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-green-700 focus:ring-2 focus:ring-green-100 outline-none transition-all" placeholder="Mario">
+            </div>
+            
+            <div>
+                <label class="block text-sm font-bold text-slate-700 mb-1">Cognome</label>
+                <input type="text" name="cognome" required class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-green-700 focus:ring-2 focus:ring-green-100 outline-none transition-all" placeholder="Rossi">
+            </div>
+
+            <div class="md:col-span-2">
+                <label class="block text-sm font-bold text-slate-700 mb-1">Codice Regionale / Numero Ordine</label>
+                <input type="text" id="codice_regionale" name="codice_regionale" required class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-green-700 focus:ring-2 focus:ring-green-100 outline-none transition-all" placeholder="Esempio: RM-12345">
+                <div id="codice-error-msg" 
+                    style="display: none; color: #dc2626; font-size: 0.875rem; margin-top: 0.25rem; font-weight: 600;">
+                    Formato non valido! Usa il formato: XX-00000
+                </div>
+            </div>
+
+            <div class="md:col-span-2">
+                <label class="block text-sm font-bold text-slate-700 mb-1">Specializzazione</label>
+                <select id="specializzazioni-select" name="specializzazione" required class="w-full">
+                    <option value="">Seleziona una o più specializzazioni...</option>
+                </select>
+            </div>
+
+            <div class="md:col-span-2">
+                <label class="block text-sm font-bold text-slate-700 mb-1">Email Professionale</label>
+                <input type="email" name="email" required class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-green-700 focus:ring-2 focus:ring-green-100 outline-none transition-all" placeholder="medico@studio.it">
+            </div>
+
+            <div class="md:col-span-2 grid md:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-bold text-slate-700 mb-1">Password</label>
+                    <input id="pass1" name="password" type="password" required class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-green-700 focus:ring-2 focus:ring-green-100 outline-none transition-all" placeholder="••••••••">
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-bold text-slate-700 mb-1">Conferma Password</label>
+                    <input id="pass2" name="conferma_password" type="password" required class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-green-700 focus:ring-2 focus:ring-green-100 outline-none transition-all" placeholder="••••••••">
+                </div>
+            </div>
+            
+            <button type="submit" 
+                    class="md:col-span-2 mt-4 bg-green-main text-white py-3 rounded-xl font-bold transition-all shadow-md">
+                Completa registrazione
+            </button>
+        </form>
+        <p class="text-center text-sm text-slate-500 mt-6">
+            Hai già un account? 
+            <a href="{{ url_for('mostra_login_medico') }}" class="text-green-custom font-bold hover:underline">Accedi ora</a>
+        </p>
+    </div>
+    <script>
+       document.addEventListener('DOMContentLoaded', () => {
+            // 1. Inizializzazione Specializzazioni (Choices.js)
+            const element = document.getElementById('specializzazioni-select');
+            if (element) {
+                new Choices(element, {
+                    choices: [
+                        "Allergologia", "Cardiologia", "Dermatologia", "Ginecologia", 
+                        "Medicina Generale", "Neurologia", "Ortopedia", "Pediatria", 
+                        "Psicologia", "Urologia", "Altro"
+                    ].map(spec => ({
+                        value: spec.toLowerCase().replace(" ", "-"),
+                        label: spec
+                    })),
+                    searchEnabled: true,
+                    noResultsText: 'Nessuna specializzazione trovata'
+                });
+            }
+
+            // 2. Riferimenti agli elementi DOM
+            const form = document.querySelector('form');
+            const inputCodice = document.getElementById('codice_regionale');
+            const inputNome = document.querySelector('input[placeholder="Mario"]');
+            const inputCognome = document.querySelector('input[placeholder="Rossi"]');
+            const inputEmail = document.querySelector('input[type="email"]');
+            const pass1 = document.getElementById('pass1');
+            const pass2 = document.getElementById('pass2');
+
+            // 3. Logica Formattazione Codice Regionale (es: RM-12345)
+           if (inputCodice) {
+                inputCodice.addEventListener('input', (e) => {
+                    const errorBox = document.getElementById('codice-error-msg');
+                    // Reset stile errore
+                    errorBox.style.display = 'none';
+                    inputCodice.classList.remove('border-red-500', 'ring-red-200');
+                    inputCodice.classList.add('border-slate-200');
+
+                    // Formattazione
+                    let val = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+                    
+                    // Aggiungi il trattino solo se ci sono più di 2 caratteri
+                    if (val.length > 2) {
+                        val = val.substring(0, 2) + '-' + val.substring(2, 7);
+                    }
+                    
+                    e.target.value = val.substring(0, 8);
+                });
+            }
+
+            // 4. Validazione Finale al Submit
+            form.addEventListener('submit', (event) => {
+                const regex = /^[A-Z]{2}-\d{5}$/; // Formato corretto: 2 lettere, trattino, 5 cifre
+                const errorBox = document.getElementById('codice-error-msg');
+                if (inputCodice && !regex.test(inputCodice.value)) {
+                    event.preventDefault();
+                    errorBox.style.display = 'block';
+                    // Applica il bordo rosso (usando le classi Tailwind che già avevi)
+                    inputCodice.classList.add('border-red-500', 'ring-red-200');
+                    inputCodice.classList.remove('border-slate-200');
+                    
+                    inputCodice.focus();
+                }
+            });
+
+            // 5. Formattazione Nomi (Maiuscola iniziale)
+            const formattaNome = (input) => {
+                if (input.value.length > 0) {
+                    input.value = input.value.toLowerCase().split(' ')
+                        .map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+                }
+            };
+            if (inputNome) inputNome.addEventListener('blur', () => formattaNome(inputNome));
+            if (inputCognome) inputCognome.addEventListener('blur', () => formattaNome(inputCognome));
+
+            // 6. Validazione Email Professionale
+            if (inputEmail) {
+                inputEmail.addEventListener('blur', () => {
+                    const val = inputEmail.value.toLowerCase();
+                    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                    const dominiPersonali = ['gmail.com', 'yahoo.it', 'yahoo.com', 'hotmail.it', 'hotmail.com', 'live.it', 'outlook.it', 'libero.it', 'virgilio.it'];
+
+                    if (!emailRegex.test(val)) {
+                        inputEmail.setCustomValidity("Per favore, inserisci un indirizzo email valido.");
+                    } else if (dominiPersonali.includes(val.split('@')[1])) {
+                        inputEmail.setCustomValidity("Utilizza un'email professionale (es. nome@studio-medico.it).");
+                    } else {
+                        inputEmail.setCustomValidity("");
+                    }
+                });
+            }
+
+            // 7. Controllo Corrispondenza Password
+            const controllaPassword = () => {
+                if (pass1.value !== pass2.value) {
+                    pass2.setCustomValidity("Le password non coincidono!");
+                    pass2.classList.add('border-red-500');
+                    pass2.classList.remove('border-slate-200');
+                } else {
+                    pass2.setCustomValidity("");
+                    pass2.classList.remove('border-red-500');
+                    pass2.classList.add('border-slate-200');
+                }
+            };
+            if (pass1 && pass2) {
+                pass1.addEventListener('input', controllaPassword);
+                pass2.addEventListener('input', controllaPassword);
+            }
+        });
+
+    </script>
+</body>
+</html>

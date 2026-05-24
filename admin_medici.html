@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pannello Admin - Gestione Medici</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        let actionUrl = '';
+
+        function openModal(url) {
+            actionUrl = url;
+            document.getElementById('confirm-modal').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('confirm-modal').classList.add('hidden');
+        }
+
+        // Assicurati che questo sia caricato dopo che il DOM è pronto
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('confirm-btn').addEventListener('click', () => {
+                const form = document.createElement('form');
+                form.method = 'POST';
+                form.action = actionUrl;
+                document.body.appendChild(form);
+                form.submit();
+            });
+        });
+    </script>
+    <style>
+        /* Riutilizziamo lo stile del tuo admin_dashboard.html */
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f7f6; margin: 0; padding: 0; }
+        .navbar { background-color: #065f46; color: white; padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; }
+        .navbar h1 { margin: 0; font-size: 20px; }
+        .btn-back { background-color: #2c3e50; color: white; border: none; padding: 8px 15px; border-radius: 4px; text-decoration: none; font-size: 14px; }
+        .btn-back:hover { background-color: #34495e; }
+        
+        .container { max-width: 1000px; margin: 30px auto; padding: 0 20px; }
+        .table-container { background: white; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); overflow: hidden; }
+        table { width: 100%; border-collapse: collapse; text-align: left; }
+        th, td { padding: 15px; border-bottom: 1px solid #eee; }
+        th { background-color: #f8f9fa; color: #34495e; font-weight: 600; }
+        tr:hover { background-color: #fdfdfd; }
+        .hidden { display: none !important; }
+        .fixed { position: fixed; }
+        .inset-0 { top: 0; right: 0; bottom: 0; left: 0; }
+    </style>
+</head>
+<body>
+
+    <div class="navbar">
+        <h1>Gestione Medici Iscritti</h1>
+        <a href="{{ url_for('admin_dashboard') }}" class="btn-back">Torna alla Dashboard</a>
+    </div>
+   
+    <div class="container">
+        <div class="table-container">
+           {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        {% if category == 'success' %}
+                            <div id="flash-message" style="background-color: #d1fae5; color: #065f46; padding: 1rem; border-radius: 0.5rem; margin-bottom: 1rem; font-weight: 600; transition: opacity 0.5s;">
+                                {{ message }}
+                            </div>
+                        {% endif %}
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nome</th>
+                        <th>Cognome</th>
+                        <th>Email</th>
+                        <th>Specializzazione</th>
+                        <th>Azioni</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for medico in medici %}
+                    <tr>
+                        <td><code>{{ medico[0] }}</code></td>
+                        <td>{{ medico[1] }}</td>
+                        <td>{{ medico[2] }}</td>
+                        <td>{{ medico[3] }}</td>
+                        <td>{{ medico[4] }}</td>
+                        <td>
+                            <button type="button" 
+                                    onclick="openModal('/admin/elimina-medico/{{ medico[0] }}')" 
+                                    style="background: #ef4444; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer;">
+                                Rimuovi
+                            </button>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="6" style="text-align: center; color: #95a5a6; padding: 30px;">
+                            Nessun medico registrato nel database.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+     <div id="confirm-modal" class="hidden fixed inset-0 bg-slate-900/50 flex items-center justify-center z-50">
+        <div class="bg-white p-6 rounded-2xl shadow-xl max-w-sm w-full mx-4">
+            <h3 class="text-lg font-bold text-slate-800">Conferma eliminazione</h3>
+            <p class="text-slate-600 mt-2">Sei sicuro? Questa azione non può essere annullata.</p>
+            <div class="mt-6 flex justify-end gap-3">
+                <button onclick="closeModal()" class="px-4 py-2 text-slate-600 font-medium hover:bg-slate-100 rounded-lg">Annulla</button>
+                <button id="confirm-btn" class="px-4 py-2 bg-red-600 text-white font-medium rounded-lg hover:bg-red-700">Elimina</button>
+            </div>
+        </div>
+    </div>
+    <script>
+        // Aspetta che il documento sia caricato
+        document.addEventListener('DOMContentLoaded', () => {
+            const flashMessage = document.getElementById('flash-message');
+            
+            if (flashMessage) {
+                // Dopo 3 secondi (3000 millisecondi)
+                setTimeout(() => {
+                    // Imposta l'opacità a 0 per un effetto fade-out
+                    flashMessage.style.opacity = '0';
+                    
+                    // Rimuovi l'elemento dal DOM dopo che l'animazione è finita
+                    setTimeout(() => {
+                        flashMessage.remove();
+                    }, 500); // 500ms è il tempo della transizione css
+                }, 3000); 
+            }
+        });
+    </script>
+</body>
+</html>

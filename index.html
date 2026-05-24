@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Emergency App | Portale Emergenze</title>
+    <link rel="stylesheet" href="/Styles/index.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        // 1. Controllo Server-Side passato tramite template
+        const utenteLoggato = "{{ utente.cf if utente else '' }}";
+        
+        // 2. Se non c'è utente, usa replace per distruggere la cronologia
+        if (!utenteLoggato) {
+            window.location.replace("/login"); 
+        }
+
+        // 3. Impedisci navigazione all'indietro (TRAPPOLA)
+        window.history.pushState(null, null, window.location.href);
+        window.addEventListener('popstate', function () {
+            window.history.pushState(null, null, window.location.href);
+        });
+    </script>
+</head>
+<body>
+    <div class="app-layout">
+        <aside class="sidebar">
+            <div class="logo-container">
+                <img src="/Styles/logo.png" alt="Logo" class="logo">
+                <span class="app-name">Emergency <span class="text-red">App</span></span>
+            </div>
+            <nav>
+                <ul>
+                    <li><a href="#" id="link-dashboard" class="nav-link" data-target="dashboard-container">Dashboard</a></li>
+                    <li><a href="#" id="link-sintomi" class="nav-link" data-target="sintomi-container">Segnala Sintomi</a></li>
+                    <li><a href="#" class="nav-link" data-target="ricette-container">Le mie Ricette</a></li>
+                    <li><a href="#" class="nav-link" data-target="messaggi-container">Messaggi</a></li>
+                    <li><a href="#" id="link-profilo" class="nav-link" data-target="profilo-container">Profilo</a></li>
+                    
+                </ul>
+            </nav>
+        </aside>
+
+        <main class="content-area">
+            <header class="top-bar">
+                <a href="/logout" class="btn-logout" onclick="confermaLogout(); return false;">Esci</a>
+            </header>
+           <section id="dashboard-container" class="view-section" style="display: block;">
+                <div class="user-profile-dashboard">
+                    <span class="welcome-text">Ciao, {{ utente.nome }} !</span>
+                </div>
+                <header class="section-header">
+                    <h1>Dashboard</h1>
+                    <div class="emergency-alert" style="background: #fee2e2; border-left: 5px solid #e53e3e; padding: 15px; margin-bottom: 20px;">
+                        <h3 style="color: #c53030; margin-top: 0;">⚠️ In pericolo di vita?</h3>
+                        <p>Se sei in una situazione di emergenza immediata, <strong>chiama subito il 112</strong>.</p>
+                    </div>
+                </header>
+
+                <div class="dashboard-actions" style="margin-bottom: 20px;">
+                    <button class="btn-primary" onclick="mostraSezione('sintomi-container')">+ Fai una nuova segnalazione</button>
+                </div>
+
+                <div class="history-section">
+                    <h3>Le tue segnalazioni recenti</h3>
+                    <div id="lista-segnalazioni">
+                        <p id="nessuna-segnalazione">Nessuna segnalazione inviata finora.</p>
+                    </div>
+                </div>
+
+            </section>
+            <section id="sintomi-container" class="view-section" style="display: none;">
+                <header class="section-header">
+                    <h1>Segnalazione Emergenza</h1>
+                    <p>Compila il modulo per richiedere assistenza immediata.</p>
+                </header>
+                <div id="step-1" class="form-step">
+                <form class="emergency-form">
+                        <div class="form-group">
+                            <label for="scelta">Tipologia sintomo</label>
+                            <select id="scelta" name="scelta" onchange="mostraCampo()">
+                                <option value="scegli">Seleziona...</option>
+                                <option value="traumatico">Traumatico</option>
+                                <option value="influenzale">Influenzale</option>
+                                <option value="avvelenamento">Avvelenamento</option>
+                                <option value="avvelenamento">Altro</option>
+                            </select>
+                        </div>
+                        <div id="campo-opzionale" class="form-group" >
+                            <label for="descrizione">Dettagli aggiuntivi</label>
+                            <textarea id="descrizione" name="descrizione" rows="4" placeholder="Descrivi brevemente la situazione..."></textarea>
+                        </div>
+                        <button type="button" class="btn-primary" onclick="prossimoStep(2)">Continua</button>
+                    </form>
+                </div>
+                <div id="step-2" class="form-step" style="display:none;">
+                     <div class="form-group">
+                        <label for="durata-select">Da quanto tempo avverti i sintomi?</label>
+                        <select id="durata-select" onchange="gestisciInputDurata()">
+                            <option value="Oggi">Oggi</option>
+                            <option value="Ieri">Ieri</option>
+                            <option value="Scorsa settimana">Scorsa settimana</option>
+                            <option value="Altro">Altro (specifica)</option>
+                        </select>
+                    </div>
+                    <div id="altro-durata-container" class="form-group" style="display: none;">
+                        <label for="altro-durata">Specifica la durata:</label>
+                        <input type="text" id="altro-durata" placeholder="Es: 10 giorni, 1 mese...">
+                    </div>
+                     <button type="button" class="btn-secondary" onclick="prossimoStep(1)">Indietro</button>
+                     <button type="button" class="btn-primary" onclick="generaReport()">Genera Report</button>
+                </div>
+                <div id="step-3" class="form-step" style="display: none;">
+                    <div id="report-content" class="user-profile-dashboard">
+                        </div>
+                    <button type="button" class="btn-secondary" onclick="prossimoStep(2)">Indietro</button>
+                    <button type="button" class="btn-primary" style="background: #e53e3e" onclick="inviaReportEmail()">
+                        Invia Report al Medico
+                    </button>
+                </div>
+            </section>
+            <section id="ricette-container" class="view-section" style="display: none;">
+                <header class="section-header">
+                    <h1>Le mie Ricette</h1>
+                    <p>Visualizza e scarica le tue prescrizioni mediche.</p>
+                </header>
+
+                <div id="lista-ricette">
+                    <div class="ricetta-card">
+                        <div>
+                            <h4 style="margin: 0; color: #1a202c;">Amoxicillina 500mg</h4>
+                            <div style="font-size: 12px; color: #718096; margin-top: 4px;">
+                                <i data-lucide="calendar" style="width: 14px; height: 14px;"></i> 20/05/2026
+                                <span class="status-badge" style="background: #f0fdf4; color: #166534; margin-left: 10px;">Disponibile</span>
+                            </div>
+                        </div>
+                        
+                        <a href="/download/ricetta-123.pdf" class="btn-primary" style="text-decoration: none; display: flex; align-items: center; gap: 8px;">
+                            <i data-lucide="download" style="width: 16px; height: 16px;"></i> PDF
+                        </a>
+                    </div>
+                    
+                    <div class="ricetta-card">
+                        <div>
+                            <h4 style="margin: 0; color: #1a202c;">Tachipirina 1000</h4>
+                            <div style="font-size: 12px; color: #718096; margin-top: 4px;">
+                                <i data-lucide="calendar" style="width: 14px; height: 14px;"></i> 15/05/2026
+                                <span class="status-badge" style="background: #fef2f2; color: #991b1b; margin-left: 10px;">Scaduta</span>
+                            </div>
+                        </div>
+                        <button class="btn-secondary" disabled style="opacity: 0.5;">Archiviata</button>
+                    </div>
+                </div>
+            </section>
+
+           <section id="messaggi-container" class="view-section" style="display: none;">
+                <header class="section-header" style="margin-bottom: 20px;">
+                    <h1>Messaggi</h1>
+                    <p>Comunicazione diretta con il tuo medico curante.</p>
+                </header>
+
+                <div class="chat-container">
+                    <div id="chat-box" class="chat-messages">
+                        <div class="msg medico">
+                            <strong>Dott. Verdi:</strong> Buongiorno. Ricorda di segnalare sempre eventuali peggioramenti dei sintomi.
+                        </div>
+                        </div>
+
+                    <div class="chat-input-area">
+                        <input type="text" id="input-messaggio" placeholder="Scrivi un messaggio..." 
+                            style="flex-grow: 1; padding: 12px; border: 1px solid #e2e8f0; border-radius: 12px; outline: none;">
+                        <button class="btn-primary" onclick="inviaMessaggio()" style="border-radius: 12px; padding: 0 20px;">
+                            <i data-lucide="send"></i>
+                        </button>
+                    </div>
+                </div>
+            </section>
+            <section id="profilo-container" class="view-section" style="display: none;">
+                    <header class="section-header" style="margin-bottom: 25px;">
+                        <h2 style="margin: 0;">Il mio Profilo</h2>
+                        <p style="color: #636e72;">Gestisci i tuoi dati personali.</p>
+                    </header>
+                    <div class="profile-card">
+                        <form id="form-profilo">
+                            <div class="profile-grid-cols">
+                                <div class="form-group">
+                                    <label>Nome</label>
+                                    <div style="position: relative; display: flex; align-items: center;">
+                                        <input type="text" class="profile-input" id="nome" name="nome" value="{{ utente.nome }}" readonly>
+                                        <i data-lucide="pencil" id="edit-nome" style="cursor: pointer; margin-left: 10px; color: #636e72;" 
+                                        onclick="abilitaModifica('nome')"></i>
+                                        <i data-lucide="x" id="cancel-nome" style="display: none; color: #e53e3e;" onclick="annullaModifica('nome')"></i>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label>Cognome</label>
+                                    <div style="position: relative; display: flex; align-items: center;">
+                                        <input type="text" class="profile-input" id="cognome" name="cognome" value="{{ utente.cognome }}" readonly>
+                                        <i data-lucide="pencil" id="edit-cognome" style="cursor: pointer; margin-left: 10px; color: #636e72;" 
+                                        onclick="abilitaModifica('cognome')"></i>
+                                        <i data-lucide="x" id="cancel-cognome" style="display: none; color: #e53e3e;" onclick="annullaModifica('cognome')"></i>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label>Codice Fiscale</label>
+                                    <div style="position: relative; display: flex; align-items: center;">
+                                         <input type="text" id="cf" value="{{ utente.cf }}" readonly>
+                                         <i style="width: 24px; margin-left: 10px;"></i>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="telefono">Numero di Telefono</label>
+                                    <div style="position: relative; display: flex; align-items: center;">
+                                        <input type="tel" class="profile-input" id="telefono" name="telefono" value="{{ utente.telefono }}" readonly>
+                                        <i data-lucide="pencil" id="edit-telefono" style="cursor: pointer; margin-left: 10px; color: #636e72;" 
+                                        onclick="abilitaModifica('telefono')"></i>
+                                        <i data-lucide="x" id="cancel-telefono" style="display: none; color: #e53e3e;" onclick="annullaModifica('telefono')"></i>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label>Email</label>
+                                    <div style="position: relative; display: flex; align-items: center;">
+                                        <input class="profile-input" type="email" id="email" name="email" value="{{ utente.email }}" readonly>
+                                        <i data-lucide="pencil" id="edit-email" style="cursor: pointer; margin-left: 10px; color: #636e72;" 
+                                        onclick="abilitaModifica('email')"></i>
+                                        <i data-lucide="x" id="cancel-email" style="display: none; color: #e53e3e;" onclick="annullaModifica('email')"></i>
+                                    </div>
+                                </div>
+                                <div class="edit-button">
+                                    <button type="button" onclick="salvaModifiche()" class="btn-primary">
+                                        Salva Modifiche
+                                    </button>
+                                </div>    
+                     </div>
+                    <div class="password-section" >
+                       <h3 style="margin-bottom: 20px;">Cambio Password</h3>
+                        <div class="profile-grid-cols">
+                            <div class="form-group">
+                                <label>Password attuale</label>
+                                <div style="position: relative;">
+                                    <input type="password" id="old-pass" >
+                                    <i data-lucide="eye" id="toggle-old" class="password-toggle-icon" onclick="togglePassword('old-pass', 'toggle-old')" ></i>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label>Nuova password</label>
+                                <div style="position: relative;">
+                                    <input type="password" id="new-pass" >
+                                    <i data-lucide="eye" id="toggle-new" class="password-toggle-icon" onclick="togglePassword('new-pass', 'toggle-new')" ></i>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label>Conferma nuova password</label>
+                                <div style="position: relative;">
+                                    <input type="password" id="confirm-pass" >
+                                    <i data-lucide="eye" id="toggle-confirm" class="password-toggle-icon"onclick="togglePassword('confirm-pass', 'toggle-confirm')" ></i>
+                                </div>
+                            </div>
+                        </div>
+                       <button type="button" class="btn-primary" style="background: var(--primary-color);" onclick="cambiaPassword()">Cambia Password</button>
+                    </div>
+                    <div class="account-section" style="margin-top: 50px; border-top: 2px solid #e1e4e8; padding-top: 20px;">
+                        <h3 style="color: var(--primary-color); margin-bottom: 10px;">Account</h3>
+                        <p style="font-size: 14px; color: #636e72; margin-bottom: 20px;">
+                            L'eliminazione dell'account è un'operazione irreversibile. Tutti i tuoi dati verranno rimossi permanentemente.
+                        </p>
+                       <button type="button" class="btn-delete" onclick="confermaEliminazione()">Elimina Account</button>
+                    </div>
+             </section>
+
+        </main>
+    </div>
+    <script>
+       
+        lucide.createIcons();
+        document.querySelectorAll('.nav-link').forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault(); // Impedisce il caricamento della pagina
+
+                // 1. Rimuove 'active' da tutti i link e lo aggiunge al cliccato
+                document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+                this.classList.add('active');
+
+                // 2. Nasconde tutte le sezioni
+                document.querySelectorAll('.view-section').forEach(section => {
+                    section.style.display = 'none';
+                });
+
+                // 3. Mostra solo la sezione corrispondente al target
+                const targetId = this.getAttribute('data-target');
+                document.getElementById(targetId).style.display = 'block';
+            });
+        });
+        function togglePassword(inputId, iconId){
+            const input = document.getElementById(inputId);
+            const icon = document.getElementById(iconId);
+
+            if (input.type === "password") {
+                input.type = "text";
+                icon.setAttribute('data-lucide', 'eye-off');
+            } else {
+                input.type = "password";
+                icon.setAttribute('data-lucide', 'eye');
+            }
+            // Aggiorna le icone Lucide
+            lucide.createIcons(); 
+           }
+           function confermaLogout() {
+                Swal.fire({
+                    title: 'Sei sicuro?',
+                    text: "Stai per uscire dal tuo account.",
+                    icon: 'warning',
+                    iconColor: '#e53e3e',
+                    showCancelButton: true,
+                    confirmButtonColor: '#e53e3e',
+                    cancelButtonColor: '#636e72',
+                    confirmButtonText: 'Esci',
+                    cancelButtonText: 'Annulla',
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        // Reindirizzamento manuale dopo la conferma
+                        window.location.href = '/logout';
+                    }
+                });
+            }
+            let inputAttivo = null;
+            let valoriOriginali = {};
+            function abilitaModifica(inputId) {
+              if (inputAttivo && inputAttivo !== inputId) {
+                    chiudiModifica(inputAttivo); 
+                }
+
+                const input = document.getElementById(inputId);
+                valoriOriginali[inputId] = input.value; 
+                
+                input.removeAttribute('readonly');
+                input.focus();
+                
+                inputAttivo = inputId;
+
+                // Scambio icone
+                document.getElementById('edit-' + inputId).style.display = 'none';
+                document.getElementById('cancel-' + inputId).style.display = 'block';
+                
+                lucide.createIcons();
+            }
+            function chiudiModifica(id) {
+                const input = document.getElementById(id);
+                if (!input) return;
+
+                input.setAttribute('readonly', true);
+                
+                const editIcon = document.getElementById('edit-' + id);
+                const cancelIcon = document.getElementById('cancel-' + id);
+                
+                if (editIcon) editIcon.style.display = 'block';
+                if (cancelIcon) cancelIcon.style.display = 'none';
+                
+                lucide.createIcons();
+            }
+           function annullaModifica(id) {
+                const input = document.getElementById(id);
+                if (!input) return; // Protezione
+                
+                // Ripristina valore
+                if (valoriOriginali[id] !== undefined) {
+                    input.value = valoriOriginali[id];
+                }
+                
+                input.setAttribute('readonly', true);
+                
+                // Reset icone
+                const editIcon = document.getElementById('edit-' + id);
+                const cancelIcon = document.getElementById('cancel-' + id);
+                
+                if (editIcon) editIcon.style.display = 'block';
+                if (cancelIcon) cancelIcon.style.display = 'none';
+                
+                inputAttivo = null;
+                lucide.createIcons();
+            }
+            function disabilitaInput(inputId) {
+                const input = document.getElementById(inputId);
+                if (input) {
+                // Se il campo è vuoto, ripristina il valore originale
+                    if (input.value.trim() === "") {
+                        input.value = valoriOriginali[inputId];
+                    }
+                input.setAttribute('readonly', true); // O .disabled = true
+                
+                inputAttivo = null;
+                }
+            }
+
+           async function salvaModifiche() {
+                const form = document.getElementById('form-profilo');
+                const formData = new FormData(form);
+                const data = Object.fromEntries(formData.entries());
+                
+                let campiModificati = [];
+                let messaggiDiErrore = [];
+
+                // --- 1. Identifica i campi modificati ---
+                // NOTA: Assicurati che 'valoriOriginali' sia definito globalmente e popolato all'apertura
+                for (const [key, value] of Object.entries(data)) {
+                    // Confrontiamo solo se il campo esiste nell'oggetto di riferimento
+                    if (valoriOriginali.hasOwnProperty(key) && value !== valoriOriginali[key]) {
+                        campiModificati.push(key);
+                    }
+                }
+
+                if (campiModificati.length === 0) {
+                    Swal.fire('Nessuna modifica', 'Non hai apportato cambiamenti.', 'info');
+                    return;
+                }
+
+                // --- 2. Validazioni ---
+                if (campiModificati.includes('email')) {
+                    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                    if (!emailRegex.test(data.email)) messaggiDiErrore.push("Formato email non valido.");
+                }
+
+                if (campiModificati.includes('telefono')) {
+                    const telRegex = /^\d{10}$/;
+                    if (!telRegex.test(data.telefono)) messaggiDiErrore.push("Il numero di telefono deve essere di 10 cifre.");
+                }
+
+                if (messaggiDiErrore.length > 0) {
+                    Swal.fire('Errore di validazione', messaggiDiErrore.join('<br>'), 'error');
+                    return;
+                }
+
+                // --- 3. Invio dati ---
+                try {
+                    const response = await fetch('/update-profilo', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(data)
+                    });
+
+                    if (response.ok) {
+                        const testoModifiche = campiModificati.map(c => c.charAt(0).toUpperCase() + c.slice(1)).join(' e ');
+                        Swal.fire('Successo', `Aggiornato: ${testoModifiche}`, 'success');
+                        
+                        campiModificati.forEach(key => {
+                            valoriOriginali[key] = data[key]; 
+                            const input = document.getElementById(key);
+                            if (input) {
+                                input.setAttribute('readonly', true);
+                                
+                                // AGGIUNGI QUESTE RIGHE QUI (che mancavano)
+                                const editIcon = document.getElementById('edit-' + key);
+                                const cancelIcon = document.getElementById('cancel-' + key);
+                                if (editIcon) editIcon.style.display = 'block';
+                                if (cancelIcon) cancelIcon.style.display = 'none';
+                            }
+                        });
+                        lucide.createIcons();
+                        
+                    } else {
+                        // ERRORE LATO SERVER: Ripristino immediato
+                        throw new Error('Server non ha accettato i dati');
+                    }
+                } catch (error) {
+                    Swal.fire('Errore', 'Si è verificato un problema, ripristino i dati originali.', 'error');
+                    
+                    // RIPRISTINO: Ciclo su tutti i campi modificati e riporto al valore originale
+                    campiModificati.forEach(key => {
+                       const input = document.getElementById(key);
+                        const editIcon = document.getElementById('edit-' + key);
+                        const cancelIcon = document.getElementById('cancel-' + key);
+
+                        if (input) {
+                            input.value = valoriOriginali[key];
+                            input.setAttribute('readonly', true);
+                        }
+                        // Controllo esistenza icone prima di accedere allo style
+                        if (editIcon) editIcon.style.display = 'block';
+                        if (cancelIcon) cancelIcon.style.display = 'none';
+                    });
+                    lucide.createIcons();
+                }
+            }
+           document.addEventListener('DOMContentLoaded', () => {
+                // 1. Popola i valori originali (già presente)
+                const inputs = document.querySelectorAll('.profile-input');
+                inputs.forEach(input => {
+                    valoriOriginali[input.id] = input.value;
+                });
+
+                // 2. LOGICA PER MOSTRARE LA DASHBOARD DI DEFAULT
+                const defaultView = 'dashboard-container';
+                
+                // Rimuove active da tutti i link
+                document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+                
+                // Aggiunge active al link dashboard
+                document.getElementById('link-dashboard').classList.add('active');
+                
+                // Nasconde tutte le sezioni e mostra solo la dashboard
+                document.querySelectorAll('.view-section').forEach(section => {
+                    section.style.display = 'none';
+                });
+                document.getElementById(defaultView).style.display = 'block';
+            });
+            async function confermaEliminazione() {
+                // 1. Conferma con SweetAlert2 (doppia sicurezza)
+                const result = await Swal.fire({
+                    title: 'Sei assolutamente sicuro?',
+                    text: "Questa operazione è irreversibile! Tutti i tuoi dati verranno cancellati.",
+                    icon: 'warning',
+                    iconColor: '#e53e3e',
+                    showCancelButton: true,
+                    confirmButtonColor: '#e53e3e',
+                    cancelButtonColor: '#636e72',
+                    confirmButtonText: 'Sì, elimina tutto',
+                    cancelButtonText: 'Annulla'
+                });
+
+                if (result.isConfirmed) {
+                    try {
+                        // 2. Chiamata al server per eliminare l'account
+                        const response = await fetch('/elimina-account', {
+                            method: 'DELETE',
+                            headers: { 'Content-Type': 'application/json' }
+                        });
+
+                        if (response.ok) {
+                            await Swal.fire('Eliminato!', 'Il tuo account è stato rimosso.', 'success');
+                            window.location.href = '/logout'; // Reindirizza alla login/home
+                        } else {
+                            throw new Error('Impossibile eliminare l\'account.');
+                        }
+                    } catch (error) {
+                        Swal.fire('Errore', error.message, 'error');
+                    }
+                }
+            }
+            async function cambiaPassword() {
+                const oldPass = document.getElementById('old-pass').value;
+                const newPass = document.getElementById('new-pass').value;
+                const confirmPass = document.getElementById('confirm-pass').value;
+
+                // 1. Validazione base
+                if (!oldPass || !newPass || !confirmPass) {
+                    Swal.fire('Attenzione', 'Tutti i campi sono obbligatori.', 'warning');
+                    return;
+                }
+
+                if (newPass !== confirmPass) {
+                    Swal.fire('Errore', 'La nuova password e la conferma non corrispondono.', 'error');
+                    return;
+                }
+
+                // 2. Invio al backend
+                try {
+                    const response = await fetch('/cambia-password', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ old_pass: oldPass, new_pass: newPass })
+                    });
+
+                    const result = await response.json();
+
+                    if (response.ok) {
+                        Swal.fire('Successo', 'Password aggiornata correttamente!', 'success');
+                        // Pulisci i campi
+                        document.getElementById('old-pass').value = '';
+                        document.getElementById('new-pass').value = '';
+                        document.getElementById('confirm-pass').value = '';
+                    } else {
+                        Swal.fire('Errore', result.error || 'Errore nel cambio password.', 'error');
+                    }
+                } catch (error) {
+                    Swal.fire('Errore', 'Connessione al server fallita.', 'error');
+                }
+            }
+
+            let datiEmergenza = {};
+
+            function prossimoStep(step) {
+                // Salva i dati se necessario
+                if(step === 2) datiEmergenza.tipo = document.getElementById('scelta').value;
+                
+                // Cambia visibilità
+                document.querySelectorAll('.form-step').forEach(s => s.style.display = 'none');
+                document.getElementById('step-' + step).style.display = 'block';
+            }
+           function generaReport() {
+                // 1. Recupero riferimenti agli elementi
+                const select = document.getElementById('durata-select');
+                const campoAltro = document.getElementById('altro-durata');
+                
+                // 2. Assegnazione dati all'oggetto
+                datiEmergenza.tipo = document.getElementById('scelta').value;
+                datiEmergenza.descrizione = document.getElementById('descrizione').value;
+                
+                // Logica corretta per la durata: se è "Altro" prende il valore dell'input testuale, altrimenti quello della select
+                datiEmergenza.giorni = (select.value === 'Altro') ? campoAltro.value : select.value;
+
+                // 3. Generazione riepilogo
+                const reportContent = document.getElementById('report-content');
+                reportContent.innerHTML = `
+                    <div style="padding: 15px; border: 1px solid #ddd; border-radius: 8px; background: #fff;">
+                        <h4>Riepilogo Segnalazione</h4>
+                        <p><strong>Paziente:</strong> {{ utente.nome }} {{ utente.cognome }}</p>
+                        <p><strong>Sintomo:</strong> ${datiEmergenza.tipo}</p>
+                        <p><strong>Durata:</strong> ${datiEmergenza.giorni}</p>
+                        <p><strong>Dettagli:</strong> ${datiEmergenza.descrizione}</p>
+                    </div>
+                `;
+
+                // 4. Cambio step
+                prossimoStep(3);
+            }
+             
+
+          function inviaReportEmail() {
+                // 1. Usiamo l'oggetto globale 'datiEmergenza' che abbiamo già riempito in generaReport()
+                // Non dobbiamo leggere di nuovo dal DOM perché i dati sono già salvati qui.
+                
+                const destinatario = "medico@esempio.com"; 
+                const oggetto = "Segnalazione Emergenza - {{ utente.nome }} {{ utente.cognome }}";
+                const segnalazione = {
+                    data: new Date().toLocaleDateString(),
+                    tipo: datiEmergenza.tipo,
+                    durata: datiEmergenza.giorni
+                };
+                let storico = JSON.parse(localStorage.getItem('segnalazioni') || '[]');
+                storico.push(segnalazione);
+                localStorage.setItem('segnalazioni', JSON.stringify(storico));
+                
+                // Costruiamo il corpo usando le proprietà di datiEmergenza
+                const corpo = `
+                    DETTAGLI SEGNALAZIONE MEDICA
+                    ----------------------------
+                    Paziente: {{ utente.nome }} {{ utente.cognome }}
+                    Codice Fiscale: {{ utente.cf }}
+                    
+                    Tipologia Sintomo: ${datiEmergenza.tipo}
+                    Durata: ${datiEmergenza.giorni}
+                    Descrizione aggiuntiva: ${datiEmergenza.descrizione}
+                    
+                    Inviato tramite il portale emergenze.
+                `;
+
+                // 3. Apre il client di posta
+                window.location.href = `mailto:${destinatario}?subject=${encodeURIComponent(oggetto)}&body=${encodeURIComponent(corpo)}`;
+                aggiornaListaSegnalazioni();
+            }
+            function gestisciInputDurata() {
+                const select = document.getElementById('durata-select');
+                const container = document.getElementById('altro-durata-container');
+                
+                if (select.value === 'Altro') {
+                    container.style.display = 'block';
+                } else {
+                    container.style.display = 'none';
+                }
+            }
+            function mostraCampo() {
+                const select = document.getElementById('scelta');
+                const campo = document.getElementById('campo-opzionale');
+                // Mostra il campo solo se necessario o se preferisci sempre visibile
+                campo.style.display = 'block'; 
+            }
+            function mostraSezione(sezioneId) {
+                // 1. Nasconde tutte le sezioni
+                document.querySelectorAll('.view-section').forEach(sec => {
+                    sec.style.display = 'none';
+                });
+                
+                // 2. Mostra la sezione target
+                const target = document.getElementById(sezioneId);
+                if (target) {
+                    target.style.display = 'block';
+                }
+
+                // 3. AGGIORNA LA CLASSE 'active' SULLA NAVIGAZIONE
+                // Rimuove 'active' da tutti i link
+                document.querySelectorAll('.nav-link').forEach(link => {
+                    link.classList.remove('active');
+                });
+
+                // Trova il link che ha il data-target corrispondente alla sezione aperta
+                const linkDaAttivare = document.querySelector(`.nav-link[data-target="${sezioneId}"]`);
+                if (linkDaAttivare) {
+                    linkDaAttivare.classList.add('active');
+                }
+            }
+            function aggiornaListaSegnalazioni() {
+                const lista = document.getElementById('lista-segnalazioni');
+                const storico = JSON.parse(localStorage.getItem('segnalazioni') || '[]');
+                
+                if (storico.length > 0) {
+                    document.getElementById('nessuna-segnalazione').style.display = 'none';
+                    lista.innerHTML = storico.map(s => `
+                        <div class="card" style="padding: 10px; border: 1px solid #ddd; margin-bottom: 10px; border-radius: 5px;">
+                            <strong>${s.data}</strong> - Sintomo: ${s.tipo} (Durata: ${s.durata})
+                        </div>
+                    `).join('');
+                }
+            }
+
+            // Chiamala all'avvio
+            aggiornaListaSegnalazioni();
+
+                                    
+    </script>
+</body>
+</html>

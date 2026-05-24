@@ -1,0 +1,10 @@
+# Cache di Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Ambienti virtuali (se li usi nel progetto)
+venv/
+.venv/
+env/
+.DS_Store

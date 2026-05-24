@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Medico - Emergency App</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="Styles/medico.css">
+</head>
+<body class="flex min-h-screen">
+
+    <aside class="w-64 bg-white border-r p-6 flex flex-col justify-between h-screen sticky top-0">
+        <div>
+            <div class="flex items-center gap-2 mb-10 px-2">
+                <img src="/Styles/logo.png" alt="Logo" class="h-8 w-8 object-contain">
+                <h1 class="text-lg font-black tracking-tight text-slate-900">EMERGENCY <span class="text-red-600">APP</span></h1>
+            </div>
+            
+            <nav class="space-y-1">
+                <a href="#dashboard" class="flex items-center gap-3 text-green-800 font-bold bg-green-50 p-3 rounded-xl transition-all">
+                    <i class="fa-solid fa-chart-line"></i> Dashboard
+                </a>
+                <a href="#pazienti" class="flex items-center gap-3 text-slate-600 hover:text-green-700 hover:bg-slate-50 p-3 rounded-xl transition-all">
+                    <i class="fa-solid fa-user-injured"></i> Pazienti
+                </a>
+                <a href="#agenda" class="flex items-center gap-3 text-slate-600 hover:text-green-700 hover:bg-slate-50 p-3 rounded-xl transition-all">
+                    <i class="fa-solid fa-calendar-check"></i> Agenda
+                </a>
+                <a href="#sintomi" class="flex items-center gap-3 text-slate-600 hover:text-green-700 hover:bg-slate-50 p-3 rounded-xl transition-all">
+                    <i class="fa-solid fa-stethoscope"></i> Sintomi
+                </a>
+                <a href="#ricette" class="flex items-center gap-3 text-slate-600 hover:text-green-700 hover:bg-slate-50 p-3 rounded-xl transition-all">
+                    <i class="fa-solid fa-prescription"></i> Ricette
+                </a>
+                <a href="#messaggi" class="flex items-center gap-3 text-slate-600 hover:text-green-700 hover:bg-slate-50 p-3 rounded-xl transition-all">
+                    <i class="fa-solid fa-envelope"></i> Messaggi
+                </a>
+                <a href="#studio" class="flex items-center gap-3 text-slate-600 hover:text-green-700 hover:bg-slate-50 p-3 rounded-xl transition-all">
+                    <i class="fa-solid fa-house-medical"></i> Studio Medico
+                </a>
+                <a href="#impostazioni" class="flex items-center gap-3 text-slate-600 hover:text-green-700 hover:bg-slate-50 p-3 rounded-xl transition-all">
+                    <i class="fa-solid fa-gear"></i> Impostazioni
+                </a>
+            </nav>
+        </div>
+    </aside>
+
+    <main class="flex-1 p-8">
+          <header class="flex justify-end items-center mb-8 bg-white p-4 rounded-2xl shadow-sm border border-slate-100">
+                <div class="flex items-center gap-6">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 bg-slate-300 rounded-full border-2 border-white shadow-md"></div>
+                        <span class="font-bold text-slate-700">Dott. Marco Verdi</span>
+                    </div>
+                    <div class="h-8 w-[1px] bg-slate-200"></div>
+                    <a href="#" class="flex items-center gap-2 text-red-600 font-bold hover:text-red-700 transition-all">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                        <span>Esci</span>
+                    </a>
+                </div>
+            </header>
+            <section id="dashboard" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6" >
+    
+                <div class="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm">
+                    <div class="flex items-center gap-4">
+                        <div class="bg-blue-50 text-blue-600 p-4 rounded-2xl">
+                            <i class="fa-solid fa-users text-xl"></i>
+                        </div>
+                        <div>
+                            <p class="text-sm text-slate-500">Pazienti totali</p>
+                            <h4 class="text-2xl font-black text-slate-800">142</h4>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm">
+                    <div class="flex items-center gap-4">
+                        <div class="bg-green-50 text-green-700 p-4 rounded-2xl">
+                            <i class="fa-solid fa-calendar-check text-xl"></i>
+                        </div>
+                        <div>
+                            <p class="text-sm text-slate-500">Appuntamenti oggi</p>
+                            <h4 class="text-2xl font-black text-slate-800">8</h4>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm">
+                    <div class="flex items-center gap-4">
+                        <div class="bg-red-50 text-red-600 p-4 rounded-2xl">
+                            <i class="fa-solid fa-triangle-exclamation text-xl"></i>
+                        </div>
+                        <div>
+                            <p class="text-sm text-slate-500">Urgenze attive</p>
+                            <h4 class="text-2xl font-black text-slate-800">2</h4>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm">
+                    <div class="flex items-center gap-4">
+                        <div class="bg-amber-50 text-amber-600 p-4 rounded-2xl">
+                            <i class="fa-solid fa-prescription text-xl"></i>
+                        </div>
+                        <div>
+                            <p class="text-sm text-slate-500">Ricette inviate</p>
+                            <h4 class="text-2xl font-black text-slate-800">24</h4>
+                        </div>
+                    </div>
+                </div>
+            </section>
+           <section id="pazienti" class="bg-white p-8 rounded-3xl shadow-sm border border-slate-100">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
+                    <div>
+                        <h3 class="text-xl font-bold text-slate-800">I miei pazienti</h3>
+                        <p class="text-sm text-slate-500">Gestione e consultazione cartelle cliniche</p>
+                    </div>
+                    <div class="flex gap-3">
+                        <div class="relative">
+                            <i class="fa-solid fa-magnifying-glass absolute left-3 top-3 text-slate-400"></i>
+                            <input type="text" placeholder="Cerca per CF o Nome..." class="pl-10 pr-4 py-2 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-green-500 outline-none">
+                        </div>
+                        <button class="bg-green-700 hover:bg-green-800 text-white px-5 py-2 rounded-xl font-bold text-sm transition-all">
+                            + Nuovo
+                        </button>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="text-slate-400 text-xs uppercase tracking-wider border-b border-slate-100">
+                                <th class="pb-4 font-semibold">Codice Fiscale</th>
+                                <th class="pb-4 font-semibold">Paziente</th>
+                                <th class="pb-4 font-semibold">Email</th>
+                                <th class="pb-4 font-semibold">Data di nascita</th>
+                                <th class="pb-4 font-semibold">Tel.</th>
+                                <th class="pb-4 font-semibold text-center">Azioni</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100">
+                            <tr class="hover:bg-slate-50 transition-colors">
+                                <td class="py-4 font-mono font-bold text-slate-700">BNCGLI85A01F205W</td>
+                                <td class="py-4 font-bold text-slate-900">Giulia Bianchi</td>
+                                <td class="py-4 text-slate-600 text-sm">giulia.b@email.it</td>
+                                <td class="py-4 text-slate-600 text-sm">15/03/1985</td>
+                                <td class="py-4 text-slate-600 text-sm">333 1234567</td>
+                                <td class="py-4 text-right whitespace-nowrap space-x-3">
+                                    <button class="text-slate-400 hover:text-green-700 transition-colors p-2" title="Apri scheda">
+                                        <i class="fa-solid fa-file-medical text-lg"></i>
+                                    </button>
+                                    <button class="text-slate-400 hover:text-blue-600 transition-colors p-2" title="Invia messaggio">
+                                        <i class="fa-solid fa-envelope text-lg"></i>
+                                    </button>
+                                    <button class="text-slate-400 hover:text-red-600 transition-colors p-2" title="Elimina paziente">
+                                        <i class="fa-solid fa-trash-can text-lg"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+           <section id="agenda" class="bg-white p-8 rounded-3xl shadow-sm border border-slate-100">
+                <div class="flex justify-between items-center mb-6">
+                    <div>
+                        <h3 class="text-xl font-bold text-slate-800">Agenda & Appuntamenti</h3>
+                        <p class="text-sm text-slate-500">Seleziona un giorno per gestire i turni</p>
+                    </div>
+                    <div class="flex bg-slate-100 p-1 rounded-xl">
+                        <button class="px-4 py-2 bg-white rounded-lg shadow-sm font-bold text-sm text-green-700">Oggi</button>
+                        <button class="px-4 py-2 text-sm text-slate-600 font-medium">Settimana</button>
+                    </div>
+                </div>
+
+                <div class="flex gap-2 mb-8 overflow-x-auto pb-2">
+                    <button class="flex flex-col items-center justify-center min-w-[60px] p-3 rounded-2xl border border-green-500 bg-green-50 text-green-700">
+                        <span class="text-[10px] font-bold uppercase">Sab</span>
+                        <span class="text-lg font-black">23</span>
+                    </button>
+                    <button class="flex flex-col items-center justify-center min-w-[60px] p-3 rounded-2xl border border-slate-200 hover:bg-slate-50">
+                        <span class="text-[10px] font-bold uppercase text-slate-400">Dom</span>
+                        <span class="text-lg font-black text-slate-700">24</span>
+                    </button>
+                    <button class="flex flex-col items-center justify-center min-w-[60px] p-3 rounded-2xl border border-slate-200 hover:bg-slate-50">
+                        <span class="text-[10px] font-bold uppercase text-slate-400">Lun</span>
+                        <span class="text-lg font-black text-slate-700">25</span>
+                    </button>
+                    <button class="flex flex-col items-center justify-center min-w-[60px] p-3 rounded-2xl border-2 border-dashed border-slate-300 text-slate-400 hover:text-green-700 hover:border-green-300">
+                        <i class="fa-solid fa-plus text-xl"></i>
+                    </button>
+                </div>
+
+                <div class="space-y-4">
+                    <div class="flex items-center p-4 bg-slate-50 rounded-2xl border border-slate-100 group">
+                        <div class="text-center px-4 py-2 bg-white rounded-xl border border-slate-100 mr-4 shadow-sm">
+                            <span class="block text-xl font-black text-slate-800">09:30</span>
+                        </div>
+                        <div class="flex-1">
+                            <h4 class="font-bold text-slate-900">Visita di controllo - Giulia Bianchi</h4>
+                            <span class="inline-block mt-1 px-2 py-0.5 rounded-md bg-green-100 text-green-700 text-[10px] font-bold uppercase">Confermato</span>
+                        </div>
+                        <div class="flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                            <button class="p-2 text-slate-400 hover:text-blue-600" title="Modifica"><i class="fa-solid fa-pen"></i></button>
+                            <button class="p-2 text-slate-400 hover:text-red-600" title="Cancella"><i class="fa-solid fa-trash"></i></button>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-center p-4 border-2 border-dashed border-slate-200 rounded-2xl text-slate-400">
+                        <span class="font-bold text-sm ml-4">11:00 - Disponibile</span>
+                        <button class="ml-auto text-green-700 font-bold text-sm mr-2">+ Prenota</button>
+                    </div>
+                </div>
+            </section>
+
+            <section id="sintomi" class="bg-white p-8 rounded-3xl shadow-sm border border-slate-100">
+                <div class="flex justify-between items-center mb-6">
+                    <div>
+                        <h3 class="text-xl font-bold text-slate-800">Sintomi segnalati</h3>
+                        <p class="text-sm text-slate-500">Monitoraggio in tempo reale dei pazienti</p>
+                    </div>
+                    <span class="bg-red-50 text-red-600 px-4 py-1.5 rounded-full text-xs font-bold border border-red-100 animate-pulse">
+                        2 Urgenze in attesa
+                    </span>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="p-5 bg-red-50 rounded-2xl border border-red-100 flex gap-4 items-start">
+                        <div class="mt-1 bg-red-100 text-red-600 p-3 rounded-xl">
+                            <i class="fa-solid fa-heart-pulse"></i>
+                        </div>
+                        <div class="flex-1">
+                            <h4 class="font-bold text-red-900">Giulia Bianchi - Tachicardia</h4>
+                            <p class="text-xs text-red-700/70 mb-3">Segnalato 5 min fa</p>
+                            <button class="bg-red-600 text-white px-4 py-1.5 rounded-lg text-xs font-bold hover:bg-red-700">Valuta Urgenza</button>
+                        </div>
+                    </div>
+
+                    <div class="p-5 bg-white rounded-2xl border border-slate-200 flex gap-4 items-start hover:border-green-200 transition-all">
+                        <div class="mt-1 bg-slate-100 text-slate-600 p-3 rounded-xl">
+                            <i class="fa-solid fa-temperature-half"></i>
+                        </div>
+                        <div class="flex-1">
+                            <h4 class="font-bold text-slate-900">Mario Rossi - Febbre lieve</h4>
+                            <p class="text-xs text-slate-500 mb-3">Segnalato 2 ore fa</p>
+                            <button class="text-green-700 font-bold text-xs hover:underline">Vedi trend</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+           <section id="ricette" class="bg-white p-8 rounded-3xl shadow-sm border border-slate-100">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
+                    <div>
+                        <h3 class="text-xl font-bold text-slate-800">Ricette Elettroniche</h3>
+                        <p class="text-sm text-slate-500">Ricerca e gestione prescrizioni</p>
+                    </div>
+                    
+                    <div class="flex gap-3">
+                        <div class="relative">
+                            <i class="fa-solid fa-magnifying-glass absolute left-3 top-3 text-slate-400"></i>
+                            <input type="text" placeholder="Cerca per paziente o NRE..." class="pl-10 pr-4 py-2 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-green-500 outline-none w-64">
+                        </div>
+                        <button class="bg-green-700 hover:bg-green-800 text-white px-5 py-2 rounded-xl font-bold text-sm transition-all">
+                            + Nuova Ricetta
+                        </button>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="text-slate-400 text-xs uppercase tracking-wider border-b border-slate-100">
+                                <th class="pb-4 font-semibold">Paziente</th>
+                                <th class="pb-4 font-semibold">NRE (Codice)</th>
+                                <th class="pb-4 font-semibold">Farmaco</th>
+                                <th class="pb-4 font-semibold text-center">Stato</th>
+                                <th class="pb-4 font-semibold text-center">Azioni</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100">
+                            <tr class="hover:bg-slate-50 transition-colors">
+                                <td class="py-4 font-bold text-slate-900">Giulia Bianchi</td>
+                                <td class="py-4 font-mono text-xs text-slate-500">0305-1234-5678-9</td>
+                                <td class="py-4 text-slate-700 text-sm">Amoxicillina 1g</td>
+                                <td class="py-4 text-center">
+                                    <span class="bg-green-50 text-green-700 px-3 py-1 rounded-full text-[10px] font-bold uppercase">Inviata</span>
+                                </td>
+                                <td class="py-4 text-center whitespace-nowrap space-x-1">
+                                    <button class="text-slate-400 hover:text-slate-800 p-2" title="Scarica PDF">
+                                        <i class="fa-solid fa-file-pdf"></i>
+                                    </button>
+                                    <button class="text-slate-400 hover:text-orange-500 p-2" title="Reinvia notifica">
+                                        <i class="fa-solid fa-rotate-left"></i>
+                                    </button>
+                                    <button class="text-slate-400 hover:text-red-600 p-2" title="Elimina">
+                                        <i class="fa-solid fa-trash-can"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+           <section id="studio" class="bg-white p-8 rounded-3xl shadow-sm border border-slate-100">
+                <div class="mb-8">
+                    <h3 class="text-xl font-bold text-slate-800">Il Mio Studio</h3>
+                    <p class="text-sm text-slate-500">Configurazione logistica e operativa delle attività</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div class="space-y-6">
+                        <h4 class="font-bold text-slate-700 flex items-center gap-2">
+                            <i class="fa-solid fa-clock text-green-700"></i> Gestione Flussi di Lavoro
+                        </h4>
+                        
+                        <div class="bg-slate-50 p-6 rounded-2xl border border-slate-100 space-y-4">
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Durata standard visita</label>
+                                <select class="w-full p-3 bg-white border border-slate-200 rounded-xl text-sm font-bold text-slate-700">
+                                    <option>15 minuti</option>
+                                    <option selected>30 minuti</option>
+                                    <option>45 minuti</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Giorni di ricevimento</label>
+                                <div class="flex flex-wrap gap-2 mt-2">
+                                    <button class="px-3 py-1 bg-green-700 text-white rounded-lg text-xs font-bold">Lun</button>
+                                    <button class="px-3 py-1 bg-green-700 text-white rounded-lg text-xs font-bold">Mar</button>
+                                    <button class="px-3 py-1 bg-green-700 text-white rounded-lg text-xs font-bold">Mer</button>
+                                    <button class="px-3 py-1 bg-green-700 text-white rounded-lg text-xs font-bold">Gio</button>
+                                    <button class="px-3 py-1 bg-green-700 text-white rounded-lg text-xs font-bold">Ven</button>
+                                    <button class="px-3 py-1 bg-slate-200 text-slate-600 rounded-lg text-xs font-bold">Sab</button>
+                                    <button class="px-3 py-1 bg-slate-200 text-slate-600 rounded-lg text-xs font-bold">Dom</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="space-y-6">
+                        <h4 class="font-bold text-slate-700 flex items-center gap-2">
+                            <i class="fa-solid fa-location-dot text-green-700"></i> Dati Logistici
+                        </h4>
+                        
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Indirizzo Studio</label>
+                                <input type="text" value="Via Roma 10, 20121 Milano (MI)" class="w-full p-3 border border-slate-200 rounded-xl text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Telefono Studio</label>
+                                <input type="text" value="+39 02 1234567" class="w-full p-3 border border-slate-200 rounded-xl text-sm">
+                            </div>
+                            <div class="pt-4">
+                                <button class="w-full bg-slate-900 text-white font-bold py-3 rounded-xl text-sm hover:bg-slate-800 transition-all">
+                                    Salva Configurazione Studio
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="messaggi" class="bg-white p-8 rounded-3xl shadow-sm border border-slate-100" >
+                <div class="flex justify-between items-center mb-6">
+                    <div>
+                        <h3 class="text-xl font-bold text-slate-800">Messaggi</h3>
+                        <p class="text-sm text-slate-500">Comunicazione diretta con i pazienti</p>
+                    </div>
+                    <button class="bg-green-700 text-white px-4 py-2 rounded-xl text-sm font-bold hover:bg-green-800">
+                        Nuova Chat
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div class="lg:col-span-1 border-r border-slate-100 pr-4 space-y-2">
+                        <div class="p-3 bg-slate-50 rounded-xl cursor-pointer hover:bg-green-50 transition-all border border-transparent hover:border-green-100">
+                            <div class="flex justify-between items-center mb-1">
+                                <span class="font-bold text-slate-900 text-sm">Giulia Bianchi</span>
+                                <span class="text-[10px] text-slate-400">14:20</span>
+                            </div>
+                            <p class="text-xs text-slate-600 truncate">Buongiorno Dottore, ho ricevuto il referto...</p>
+                        </div>
+                        <div class="p-3 bg-white rounded-xl cursor-pointer hover:bg-slate-50 border border-slate-100">
+                            <div class="flex justify-between items-center mb-1">
+                                <span class="font-bold text-slate-900 text-sm">Mario Rossi</span>
+                                <span class="text-[10px] text-green-600 font-bold">Nuovo</span>
+                            </div>
+                            <p class="text-xs text-slate-600 truncate font-semibold">Grazie, la terapia sta funzionando.</p>
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-2 flex flex-col h-64">
+                        <div class="flex-1 overflow-y-auto space-y-4 pr-2">
+                            <div class="flex gap-3">
+                                <div class="w-8 h-8 rounded-full bg-slate-200 flex items-center justify-center text-xs font-bold text-slate-500">MB</div>
+                                <div class="bg-slate-100 p-3 rounded-2xl rounded-tl-none text-sm text-slate-700 max-w-[80%]">
+                                    Buongiorno Dottore, ho ricevuto il referto. Posso passare a ritirare la ricetta oggi?
+                                </div>
+                            </div>
+                            <div class="flex gap-3 justify-end">
+                                <div class="bg-green-700 p-3 rounded-2xl rounded-tr-none text-sm text-white max-w-[80%]">
+                                    Certamente, passi pure dopo le 16:00.
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mt-4 flex gap-2">
+                            <input type="text" placeholder="Scrivi un messaggio..." class="flex-1 p-3 border border-slate-200 rounded-xl text-sm outline-none focus:ring-2 focus:ring-green-500">
+                            <button class="bg-slate-900 text-white px-6 rounded-xl hover:bg-slate-800 transition-all">
+                                <i class="fa-solid fa-paper-plane"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+         <section id="impostazioni" class="bg-white p-8 rounded-3xl shadow-sm border border-slate-100">
+                <div class="mb-8">
+                    <h3 class="text-xl font-bold text-slate-800">Impostazioni Profilo</h3>
+                    <p class="text-sm text-slate-500">Gestisci i tuoi dati professionali e le preferenze del sistema</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div class="space-y-6">
+                        <h4 class="font-bold text-slate-700 flex items-center gap-2">
+                            <i class="fa-solid fa-user-doctor text-green-700"></i> Informazioni Medico
+                        </h4>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-400 uppercase mb-1">Nome Completo</label>
+                                <input type="text" value="Dott. Marco Verdi" class="w-full p-3 border border-slate-200 rounded-xl bg-slate-50 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-400 uppercase mb-1">Specializzazione</label>
+                                <input type="text" value="Medico di Medicina Generale" class="w-full p-3 border border-slate-200 rounded-xl text-sm">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="space-y-6">
+                        <h4 class="font-bold text-slate-700 flex items-center gap-2">
+                            <i class="fa-solid fa-shield-halved text-green-700"></i> Sicurezza e Notifiche
+                        </h4>
+                        <div class="space-y-4">
+                            <div class="flex justify-between items-center p-3 border border-slate-100 rounded-xl">
+                                <span class="text-sm font-medium text-slate-600">Notifiche urgenti via SMS</span>
+                                <input type="checkbox" checked class="w-5 h-5 accent-green-700">
+                            </div>
+                            <div class="flex justify-between items-center p-3 border border-slate-100 rounded-xl">
+                                <span class="text-sm font-medium text-slate-600">Disponibilità messaggistica</span>
+                                <input type="checkbox" checked class="w-5 h-5 accent-green-700">
+                            </div>
+                        </div>
+                        <button class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-3 rounded-xl text-sm transition-all">
+                            Salva Modifiche
+                        </button>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                </div>
+
+                <hr class="my-12 border-slate-100">
+            
+                <div class="mb-8">
+                    <h3 class="text-xl font-bold text-slate-800">Impostazioni & Sicurezza</h3>
+                    <p class="text-sm text-slate-500">Gestisci le credenziali e la protezione dell'account</p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-12">
+                    
+                    <div class="space-y-6">
+                        <h4 class="font-bold text-slate-700 flex items-center gap-2">
+                            <i class="fa-solid fa-lock text-green-700"></i> Modifica Password
+                        </h4>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-400 uppercase mb-1">Password attuale</label>
+                                <input type="password" class="w-full p-3 border border-slate-200 rounded-xl text-sm outline-none focus:border-green-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-400 uppercase mb-1">Nuova password</label>
+                                <input type="password" class="w-full p-3 border border-slate-200 rounded-xl text-sm outline-none focus:border-green-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-400 uppercase mb-1">Conferma nuova password</label>
+                                <input type="password" class="w-full p-3 border border-slate-200 rounded-xl text-sm outline-none focus:border-green-500">
+                            </div>
+                            <button class="bg-green-700 text-white font-bold py-2 px-6 rounded-xl text-sm hover:bg-green-800 transition-all">
+                                Aggiorna Password
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="space-y-6 border-t lg:border-t-0 lg:border-l border-slate-100 pt-8 lg:pt-0 lg:pl-12">
+                        <h4 class="font-bold text-red-600 flex items-center gap-2">
+                            <i class="fa-solid fa-triangle-exclamation"></i> Account
+                        </h4>
+                        <p class="text-sm text-slate-500">
+                            L'eliminazione dell'account è permanente. Tutti i dati relativi ai pazienti, le cartelle cliniche e le ricette storiche saranno rimossi definitivamente dal sistema.
+                        </p>
+                        <button class="border border-red-200 text-red-600 font-bold py-2 px-6 rounded-xl text-sm hover:bg-red-50 transition-all">
+                            Elimina account definitivamente
+                        </button>
+                    </div>
+                </div>
+            </section>
+            
+        </div> 
+    </main>
+
+</body>
+</html>

@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registrazione - Portale Emergenze</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/Styles/style.css">
+</head>
+<body>
+    {% include 'header.html' %}
+    <main class="register-container pt-24">
+        <section class="register-card">
+            <header class="register-header">
+                <h1>Crea il tuo Account</h1>
+            </header>
+
+            <!-- Form di registrazione -->
+           <form id="registration-form" action="/register-endpoint" method="POST" autocomplete="on">
+                
+                <!-- Nome e Cognome in linea -->
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="nome">Nome *</label>
+                        <input type="text" id="nome" name="nome" required placeholder="Es. Mario">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="cognome">Cognome *</label>
+                        <input type="text" id="cognome" name="cognome" required placeholder="Es. Rossi">
+                    </div>
+                </div>
+                <div class="form-group">
+                <label for="codice-fiscale">Codice Fiscale *</label>
+                <input 
+                    type="text" 
+                    id="codice-fiscale" 
+                    name="codice_fiscale" 
+                    required 
+                    maxlength="16"
+                    minlength="16"
+                    pattern="[A-Za-z]{6}[0-9]{2}[A-Za-z]{1}[0-9]{2}[A-Za-z]{1}[0-9]{3}[A-Za-z]{1}"
+                    placeholder="RSSMRA80A01F205X"
+                    style="text-transform: uppercase;"
+                    aria-describedby="cf-help">
+                <small id="cf-help" class="form-text">Inserisci il tuo codice fiscale di 16 caratteri.</small>
+                </div>
+                <!-- Campo Email -->
+                <div class="form-group">
+                    <label for="email">Indirizzo Email *</label>
+                    <input type="email" id="email" name="email" required placeholder="mario.rossi@example.com">
+                    <small class="form-text">Utilizzeremo questa email solo per comunicazioni importanti.</small>
+                </div>
+
+                <!-- Campo Telefono (Utile per SMS di emergenza) -->
+                <div class="form-group">
+                    <label for="telefono">Numero di Telefono (per avvisi SMS)</label>
+                    <input type="tel" id="telefono" name="telefono" placeholder="+39 333 1234567" pattern="[0-9\+\s]{9,15}">
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password *</label>
+                    <input type="password" id="password" name="password" required minlength="8" aria-describedby="password-help">
+                    <small id="password-help" class="form-text">La password deve contenere almeno 8 caratteri.</small>
+                </div>
+
+                <!-- Conferma Password -->
+                <div class="form-group">
+                    <label for="conferma-password">Conferma Password *</label>
+                    <!-- Aggiunto aria-describedby per l'errore di corrispondenza -->
+                    <input type="password" id="conferma-password" name="conferma_password" required minlength="8" aria-describedby="password-match-error">
+                    <!-- Spazio per il messaggio di errore se le password non大众coincidono -->
+                    <small id="password-match-error" class="form-text" style="color: red; display: none;">Le password non corrispondono.</small>
+                </div>
+
+                <!-- Pulsante di invio -->
+                <button type="submit" class="btn-register">Registrati</button>
+            </form>
+            <script>
+                const password = document.getElementById("password");
+                const confermaPassword = document.getElementById("conferma-password");
+                const errorMsg = document.getElementById("password-match-error");
+                const form = document.getElementById("registration-form");
+
+                function validaPassword() {
+                    if (password.value !== confermaPassword.value) {
+                        // Mostra il messaggio di errore visivo
+                        errorMsg.style.display = "block";
+                        // Blocca l'invio nativo del form impostando un errore personalizzato
+                        confermaPassword.setCustomValidity("Le password non corrispondono.");
+                    } else {
+                        // Nasconde il messaggio e sblocca il form se sono uguali
+                        errorMsg.style.display = "none";
+                        confermaPassword.setCustomValidity("");
+                    }
+                }
+
+                // Controlla in tempo reale mentre l'utente digita
+                password.addEventListener("change", validaPassword);
+                confermaPassword.addEventListener("keyup", validaPassword);
+            </script>
+
+            <!-- Link di passaggio alla pagina di Login -->
+            <footer class="register-footer">
+                <p>Hai già un account? <a href="/login">Accedi qui</a></p>
+            </footer>
+        </section>
+    </main>
+
+</body>
+</html>

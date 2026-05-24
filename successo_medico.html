@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <title>Registrazione Completata</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @keyframes checkmark {
+            0% { transform: scale(0); }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+        .animate-check { animation: checkmark 0.8s ease-out; }
+    </style>
+</head>
+<body class="bg-slate-50 flex items-center justify-center min-h-screen">
+    <div class="text-center p-8 bg-white rounded-3xl shadow-xl max-w-sm">
+        <div class="mx-auto w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mb-6 animate-check">
+            <svg class="w-10 h-10 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path>
+            </svg>
+        </div>
+        
+        <h2 class="text-2xl font-bold text-slate-800 mb-2">Registrazione completata!</h2>
+        <p class="text-slate-600">Grazie per esserti registrato. Verrai reindirizzato al login tra 4 secondi...</p>
+    </div>
+
+    <script>
+        // Reindirizzamento automatico dopo 4 secondi
+        setTimeout(() => {
+            // Usa url_for lato template per ottenere l'URL corretto generato da Flask
+            window.location.href = "{{ url_for('mostra_login_medico') }}";
+        }, 4000);
+    </script>
+</body>
+</html>

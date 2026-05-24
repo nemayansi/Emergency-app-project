@@ -1,0 +1,15 @@
+body {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    background-color: #f3f4f6;
+}
+
+/* Classe personalizzata per i box della dashboard */
+.dashboard-box {
+    background-color: white;
+    border-radius: 1.5rem; /* Corrisponde a rounded-3xl */
+    border: 2px dashed #e2e8f0; /* Corrisponde a border-slate-200 */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #94a3b8; /* Corrisponde a text-slate-400 */
+}
