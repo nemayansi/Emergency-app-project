@@ -452,6 +452,10 @@ def visualizza_medici():
     return render_template('admin_medici.html', medici=lista_medici)
 @app.route('/admin/elimina-medico/<codice>', methods=['POST'])
 def elimina_medico(codice):
+    # --- CONTROLLO ACCESSO AMMINISTRATORE ---
+    if not session.get('is_admin'):
+        return "Non autorizzato", 403
+
     # Connettiti al database dei medici
     conn = sqlite3.connect('medici.db')
     cursor = conn.cursor()
