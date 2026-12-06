@@ -1,4 +1,5 @@
 import sqlite3
+import os
 # 2. Librerie Terze Parti
 from flask import (
     Flask, 
@@ -19,13 +20,25 @@ app = Flask(
     static_folder='Styles',     
     static_url_path='/Styles'   
 )
-app.secret_key = 'chiave_segreta_super_sicura_per_admin'
+app.secret_key = os.environ.get('SECRET_KEY', 'chiave_segreta_super_sicura_per_admin')
+
+# ------------------------------------------------------------------
+# UTILS
+# ------------------------------------------------------------------
+def db_path(db_name):
+    return os.path.join(app.root_path, db_name)
+
+def get_db_connection(db_name):
+    conn = sqlite3.connect(db_path(db_name))
+    conn.row_factory = sqlite3.Row
+    return conn
+
 
 # ------------------------------------------------------------------
 # CONFIGURAZIONE DATABASE (Inclusione Codice Fiscale)
 # ------------------------------------------------------------------
 def inizializza_db():
-    conn = sqlite3.connect('utenti.db')
+    conn = sqlite3.connect(db_path('utenti.db'))
     cursor = conn.cursor()
     # Modifichiamo la struttura: codice_fiscale diventa la PRIMARY KEY principale
     cursor.execute('''
@@ -42,7 +55,7 @@ def inizializza_db():
     conn.close()
 inizializza_db()
 def inizializza_db_medici():
-    conn = sqlite3.connect('medici.db') # Ti consiglio un DB separato o una tabella dedicata
+    conn = sqlite3.connect(db_path('medici.db')) # Ti consiglio un DB separato o una tabella dedicata
     cursor = conn.cursor()
     cursor.execute('''
         CREATE TABLE IF NOT EXISTS medici (
@@ -71,9 +84,11 @@ def mostra_index():
 def mostra_chiave():
     return render_template('chiave.html')
 # 3. Pagina di Login
-@app.route('/login', methods=['GET', 'POST'])
+@app.route('/login', methods=['GET'])
 def mostra_login():
     # Se l'utente è già loggato, non deve vedere la pagina di login
+    if session.get('is_admin'):
+        return redirect(url_for('admin_dashboard'))
     if 'user_data' in session:
         return redirect(url_for('dashboard'))
     return render_template('login.html')
@@ -89,16 +104,14 @@ def mostra_registrazione():
 # ------------------------------------------------------------------
 @app.route('/check-cf-endpoint', methods=['POST'])
 def check_cf():
-    cf_inserito = request.form.get('codice_fiscale')
-    
+    cf_inserito = (request.form.get('codice_fiscale') or '').strip().upper()
+
     if not cf_inserito:
         return "Codice Fiscale obbligatorio.", 400
-        
-    cf_inserito = cf_inserito.upper()
 
-    conn = sqlite3.connect('utenti.db')
+    conn = sqlite3.connect(db_path('utenti.db'))
     cursor = conn.cursor()
-    cursor.execute("SELECT * FROM utenti WHERE codice_fiscale = ?", (cf_inserito,))
+    cursor.execute("SELECT 1 FROM utenti WHERE codice_fiscale = ?", (cf_inserito,))
     utente = cursor.fetchone()
     conn.close()
 
@@ -110,7 +123,7 @@ def check_cf():
                 <p>Verrai reindirizzato alla pagina di Login...</p>
             </div>
             <script>
-                setTimeout(function() { window.location.href = "/login"; }, 2500);
+                setTimeout(function() { window.location.href = "{{ url_for('mostra_login') }}"; }, 2000);
             </script>
         '''), 200
     else:
@@ -121,7 +134,7 @@ def check_cf():
                 <p>Verrai reindirizzato alla registrazione per creare un account...</p>
             </div>
             <script>
-                setTimeout(function() { window.location.href = "/registrazione"; }, 2500);
+                setTimeout(function() { window.location.href = "{{ url_for('mostra_registrazione') }}"; }, 2000);
             </script>
         '''), 200
 
@@ -132,89 +145,93 @@ def check_cf():
 
 @app.route('/login-endpoint', methods=['POST'])
 def login():
-    email = request.form.get('email', '').strip()
-    password = request.form.get('password', '')
+    email = (request.form.get('email') or '').strip().lower()
+    password = request.form.get('password') or ''
 
     # --- CONTROLLO ACCESSO AMMINISTRATORE ---
-    # Se chi effettua il login usa le credenziali admin, bypassiamo il database utenti
-    if email.lower() == "admin@gmail.com" and password == "Admin2026!":
-        session['is_admin'] = True  # Attiva la sessione amministratore
+    # Credenziali admin configurabili via variabili d'ambiente (con default di progetto)
+    admin_email = os.environ.get('ADMIN_EMAIL', 'admin@gmail.com').strip().lower()
+    admin_password = os.environ.get('ADMIN_PASSWORD', 'Admin2026!')
+    if email == admin_email and password == admin_password:
+        session.clear()
+        session['is_admin'] = True
         return redirect(url_for('admin_dashboard'))
 
     # --- ACCESSO UTENTI NORMALI (DATABASE) ---
-    conn = sqlite3.connect('utenti.db')
+    conn = sqlite3.connect(db_path('utenti.db'))
     cursor = conn.cursor()
-    cursor.execute("SELECT codice_fiscale, nome, cognome, email, password, telefono FROM utenti WHERE email = ?", (email,))
+    cursor.execute("SELECT codice_fiscale, nome, cognome, email, password, telefono FROM utenti WHERE lower(email) = ?", (email,))
     utente = cursor.fetchone()
     conn.close()
-   
-    # CASO 1: L'utente/Email non esiste nel sistema
-    if utente is None:
-        return render_template(
-            'errore_login.html',
-            titolo="Account non trovato",
-            messaggio=f"L'indirizzo email <strong>{email}</strong> non risulta registrato nei nostri sistemi.",
-            sottotitolo="Verrai reindirizzato alla pagina di registrazione...",
-            url_destinazione="/registrazione",
-            tipo_errore="registrazione"
-        ), 404
 
-    # CASO 2: L'email esiste. Verifichiamo la password criptata
-    password_db = utente[4]
-    if check_password_hash(password_db, password):
-        session['user_data'] = {
-            'cf': utente[0], 
-            'nome': utente[1], 
-            'cognome': utente[2], 
-            'email': utente[3], 
-            'telefono': utente[5]
-        }
-        # Passiamo i dati alla index
-        return redirect(url_for('dashboard'))
-    else:
+    # Credenziali non valide (messaggio generico per evitare enumerazione account)
+    if utente is None or not check_password_hash(utente[4], password):
         return render_template(
             'errore_login.html',
-            titolo="Password Errata",
-            messaggio="La password inserita non è corretta. Riprova controllando le maiuscole o i caratteri speciali.",
-            sottotitolo="Verrai reindirizzato al modulo di Login...",
-            url_destinazione="/login",
+            titolo="Credenziali non valide",
+            messaggio="Email o password non corretti. Controlla i dati inseriti e riprova.",
+            sottotitolo="Verrai reindirizzato al modulo di login...",
+            url_destinazione=url_for('mostra_login'),
             tipo_errore="login"
         ), 401
 
+    session.clear()
+    session['user_data'] = {
+        'cf': utente[0],
+        'nome': utente[1],
+        'cognome': utente[2],
+        'email': utente[3],
+        'telefono': utente[5] or ''
+    }
+    return redirect(url_for('dashboard'))
+
 @app.route('/register-endpoint', methods=['POST'])
 def register():
-    cf = request.form.get('codice_fiscale', '').strip().upper()
-    nome = request.form.get('nome', '').strip()
-    cognome = request.form.get('cognome', '').strip()
-    email = request.form.get('email', '').strip()
-    password = request.form.get('password', '')
-    telefono = request.form.get('telefono', '').strip()
+    cf = (request.form.get('codice_fiscale') or '').strip().upper()
+    nome = (request.form.get('nome') or '').strip()
+    cognome = (request.form.get('cognome') or '').strip()
+    email = (request.form.get('email') or '').strip().lower()
+    password = request.form.get('password') or ''
+    conferma_password = request.form.get('conferma_password') or ''
+    telefono = (request.form.get('telefono') or '').strip()
 
     # Controlliamo che i campi obbligatori siano compilati
     if not cf or not nome or not cognome or not email or not password:
         return "Tutti i campi principali sono obbligatori.", 400
 
-    conn = sqlite3.connect('utenti.db')
+    if len(cf) != 16:
+        return "Codice Fiscale non valido.", 400
+
+    if password != conferma_password:
+        return render_template(
+            'errore_login.html',
+            titolo="Password non coincidenti",
+            messaggio="Le password inserite non coincidono. Riprova la registrazione.",
+            sottotitolo="Torna alla registrazione...",
+            url_destinazione=url_for('mostra_registrazione'),
+            tipo_errore="registrazione"
+        ), 400
+
+    conn = sqlite3.connect(db_path('utenti.db'))
     cursor = conn.cursor()
-    
+
     try:
         password_criptata = generate_password_hash(password)
-        
-        # Inseriamo i dati rispettando il nuovo ordine dei campi nel Database
+
         cursor.execute(
-            "INSERT INTO utenti (codice_fiscale, nome, cognome, email, password, telefono) VALUES (?, ?, ?, ?, ?, ?)", 
+            "INSERT INTO utenti (codice_fiscale, nome, cognome, email, password, telefono) VALUES (?, ?, ?, ?, ?, ?)",
             (cf, nome, cognome, email, password_criptata, telefono)
         )
         conn.commit()
         return render_template('successo.html')
-        
+
     except sqlite3.IntegrityError:
         return render_template(
             'errore_login.html',
             titolo="Dati già presenti",
-            messaggio="Il Codice Fiscale o l'indirizzo Email inseriti sono già associati a un account esistente.",
+            messaggio="Il Codice Fiscale o l'indirizzo email inseriti sono già associati a un account esistente.",
             sottotitolo="Torna indietro per riprovare...",
-            url_destinazione="/registrazione",
+            url_destinazione=url_for('mostra_registrazione'),
             tipo_errore="registrazione"
         ), 400
     finally:
@@ -228,7 +245,7 @@ def admin_dashboard():
     if not session.get('is_admin'):
         return redirect(url_for('mostra_login'))
     
-    conn = sqlite3.connect('utenti.db')
+    conn = sqlite3.connect(db_path('utenti.db'))
     cursor = conn.cursor()
     # Selezioniamo tutti i nuovi campi da mostrare
     cursor.execute("SELECT codice_fiscale, nome, cognome, email, telefono FROM utenti")
@@ -245,7 +262,7 @@ def admin_elimina_utente(cf):
     if not session.get('is_admin'):
         return "Non autorizzato", 403
         
-    conn = sqlite3.connect('utenti.db')
+    conn = sqlite3.connect(db_path('utenti.db'))
     cursor = conn.cursor()
     cursor.execute("DELETE FROM utenti WHERE codice_fiscale = ?", (cf,))
     conn.commit()
@@ -257,7 +274,7 @@ def admin_elimina_utente(cf):
 # 4. Logout Amministratore
 @app.route('/admin/logout')
 def admin_logout():
-    session.pop('is_admin', None) # Rimuove il permesso di admin
+    session.clear()
     return redirect(url_for('mostra_login'))
 @app.route('/logout')
 def logout():
@@ -277,26 +294,44 @@ def update_profilo():
     if 'user_data' not in session:
         return jsonify({'error': 'Non autorizzato'}), 401
 
+    data = request.get_json(silent=True) or {}
+    cf_utente = session['user_data']['cf']
+    nome = (data.get('nome') or '').strip()
+    cognome = (data.get('cognome') or '').strip()
+    email = (data.get('email') or '').strip().lower()
+    telefono = (data.get('telefono') or '').strip()
+
+    if not nome or not cognome or not email:
+        return jsonify({'error': 'Nome, cognome ed email sono obbligatori.'}), 400
+    if '@' not in email or '.' not in email.split('@')[-1]:
+        return jsonify({'error': 'Formato email non valido.'}), 400
+    if telefono and not telefono.replace('+', '').replace(' ', '').isdigit():
+        return jsonify({'error': 'Numero di telefono non valido.'}), 400
+
+    conn = sqlite3.connect(db_path('utenti.db'))
+    cursor = conn.cursor()
     try:
-        data = request.get_json()
-        cf_utente = session['user_data']['cf'] # Usa il CF dalla sessione
-        
-        # Esempio di aggiornamento SQL
-        conn = sqlite3.connect('utenti.db')
-        cursor = conn.cursor()
-        
-        # Aggiorna i campi solo se presenti
-        if 'nome' in data: cursor.execute("UPDATE utenti SET nome = ? WHERE codice_fiscale = ?", (data['nome'], cf_utente))
-        if 'cognome' in data: cursor.execute("UPDATE utenti SET cognome = ? WHERE codice_fiscale = ?", (data['cognome'], cf_utente))
-        if 'email' in data: cursor.execute("UPDATE utenti SET email = ? WHERE codice_fiscale = ?", (data['email'], cf_utente))
-        if 'telefono' in data: cursor.execute("UPDATE utenti SET telefono = ? WHERE codice_fiscale = ?", (data['telefono'], cf_utente))
-        
+        cursor.execute(
+            "UPDATE utenti SET nome = ?, cognome = ?, email = ?, telefono = ? WHERE codice_fiscale = ?",
+            (nome, cognome, email, telefono, cf_utente)
+        )
         conn.commit()
+    except sqlite3.IntegrityError:
         conn.close()
-        
-        return jsonify({'message': 'Profilo aggiornato'}), 200
-    except Exception as e:
-        return jsonify({'error': str(e)}), 500
+        return jsonify({'error': 'Email già in uso da un altro account.'}), 409
+    except Exception:
+        conn.close()
+        return jsonify({'error': 'Errore durante l\'aggiornamento del profilo.'}), 500
+    conn.close()
+
+    session['user_data'].update({
+        'nome': nome,
+        'cognome': cognome,
+        'email': email,
+        'telefono': telefono
+    })
+    session.modified = True
+    return jsonify({'message': 'Profilo aggiornato'}), 200
 @app.route('/elimina-account', methods=['DELETE'])
 def elimina_account():
     # Controlla se l'utente è loggato usando la chiave corretta
@@ -307,7 +342,7 @@ def elimina_account():
         # Recupera il Codice Fiscale (che è la chiave univoca)
         cf_utente = session['user_data']['cf']
         
-        conn = sqlite3.connect('utenti.db')
+        conn = sqlite3.connect(db_path('utenti.db'))
         cursor = conn.cursor()
         # Esegui la cancellazione usando il CF
         cursor.execute("DELETE FROM utenti WHERE codice_fiscale = ?", (cf_utente,))
@@ -323,52 +358,70 @@ def cambia_password():
     if 'user_data' not in session:
         return jsonify({'error': 'Non autorizzato'}), 401
 
-    data = request.get_json()
-    old_pass = data.get('old_pass')
-    new_pass = data.get('new_pass')
+    data = request.get_json(silent=True) or {}
+    old_pass = data.get('old_pass') or ''
+    new_pass = data.get('new_pass') or ''
     cf_utente = session['user_data']['cf']
 
-    conn = sqlite3.connect('utenti.db')
+    if not old_pass or not new_pass:
+        return jsonify({'error': 'Tutti i campi password sono obbligatori.'}), 400
+    if len(new_pass) < 8:
+        return jsonify({'error': 'La nuova password deve contenere almeno 8 caratteri.'}), 400
+
+    conn = sqlite3.connect(db_path('utenti.db'))
     cursor = conn.cursor()
+    try:
+        cursor.execute("SELECT password FROM utenti WHERE codice_fiscale = ?", (cf_utente,))
+        row = cursor.fetchone()
 
-    # 1. Recupera la password attuale dal DB
-    cursor.execute("SELECT password FROM utenti WHERE codice_fiscale = ?", (cf_utente,))
-    row = cursor.fetchone()
+        if not row or not check_password_hash(row[0], old_pass):
+            return jsonify({'error': 'La password attuale non è corretta.'}), 400
 
-    if not row or not check_password_hash(row[0], old_pass):
+        nuova_hash = generate_password_hash(new_pass)
+        cursor.execute("UPDATE utenti SET password = ? WHERE codice_fiscale = ?", (nuova_hash, cf_utente))
+        conn.commit()
+    except Exception:
+        return jsonify({'error': 'Errore durante il cambio password.'}), 500
+    finally:
         conn.close()
-        return jsonify({'error': 'La password attuale non è corretta.'}), 400
-
-    # 2. Aggiorna con la nuova password
-    nuova_hash = generate_password_hash(new_pass)
-    cursor.execute("UPDATE utenti SET password = ? WHERE codice_fiscale = ?", (nuova_hash, cf_utente))
-    conn.commit()
-    conn.close()
 
     return jsonify({'message': 'Password aggiornata con successo'}), 200
 @app.route('/dashboard')
 def dashboard():
     if 'user_data' not in session:
         return redirect(url_for('mostra_login'))
-    # Renderizza la index passando i dati utente dalla sessione
-    return render_template('index.html', utente=session['user_data'])
+    utente = dict(session['user_data'])
+    utente.setdefault('telefono', '')
+    return render_template('index.html', utente=utente)
 
 @app.route('/register-medico-endpoint', methods=['POST'])
 def register_medico():
-    # Recuperiamo i dati dal form (assicurati che i 'name' nell'HTML corrispondano)
-    codice = request.form.get('codice_regionale', '').strip().upper()
-    nome = request.form.get('nome', '').strip()
-    cognome = request.form.get('cognome', '').strip()
-    specializzazione = request.form.get('specializzazione', '')
-    email = request.form.get('email', '').strip()
-    password = request.form.get('password', '')
-    conferma = request.form.get('conferma_password', '')
+    codice = (request.form.get('codice_regionale') or '').strip().upper()
+    nome = (request.form.get('nome') or '').strip()
+    cognome = (request.form.get('cognome') or '').strip()
+    specializzazione = (request.form.get('specializzazione') or '').strip()
+    email = (request.form.get('email') or '').strip().lower()
+    password = request.form.get('password') or ''
+    conferma = request.form.get('conferma_password') or ''
+
+    if not codice or not nome or not cognome or not specializzazione or not email or not password:
+        flash("Errore: tutti i campi sono obbligatori.", "danger")
+        return redirect(url_for('mostra_registrazione_medico'))
+
+    import re as _re
+    if not _re.match(r'^[A-Z]{2}-\d{5}$', codice):
+        flash("Errore: formato codice regionale non valido (es. RM-12345).", "danger")
+        return redirect(url_for('mostra_registrazione_medico'))
+
     if password != conferma:
         flash("Errore: Le password non coincidono.", "danger")
         return redirect(url_for('mostra_registrazione_medico'))
 
-    # Salvataggio
-    conn = sqlite3.connect('medici.db')
+    if len(password) < 8:
+        flash("Errore: la password deve contenere almeno 8 caratteri.", "danger")
+        return redirect(url_for('mostra_registrazione_medico'))
+
+    conn = sqlite3.connect(db_path('medici.db'))
     cursor = conn.cursor()
     try:
         password_criptata = generate_password_hash(password)
@@ -379,26 +432,34 @@ def register_medico():
         conn.commit()
         return render_template('successo_medico.html')
     except sqlite3.IntegrityError:
-        flash("Errore: Codice o Email già registrati.", "danger")
+        flash("Errore: Codice regionale o email già registrati.", "danger")
         return redirect(url_for('mostra_registrazione_medico'))
     finally:
         conn.close()
 @app.route('/login-medico-endpoint', methods=['POST'])
 def login_medico():
-    email = request.form.get('email', '').strip()
-    password = request.form.get('password', '')
+    email = (request.form.get('email') or '').strip().lower()
+    password = request.form.get('password') or ''
 
-    conn = sqlite3.connect('medici.db')
+    conn = sqlite3.connect(db_path('medici.db'))
     cursor = conn.cursor()
-    # Recuperiamo anche la password per poterla controllare
-    cursor.execute("SELECT codice_regionale, nome, cognome, password FROM medici WHERE email = ?", (email,))
+    cursor.execute("SELECT codice_regionale, nome, cognome, password, specializzazione FROM medici WHERE lower(email) = ?", (email,))
     medico = cursor.fetchone()
     conn.close()
 
-    if not medico:
-        # L'email non esiste nel database
-        flash("Nessun account trovato con questa email.", "danger")
+    if not medico or not check_password_hash(medico[3], password):
+        flash("Email o password non corretti.", "danger")
         return redirect(url_for('mostra_login_medico'))
+
+    session.clear()
+    session['medico_data'] = {
+        'codice': medico[0],
+        'nome': medico[1],
+        'cognome': medico[2],
+        'email': email,
+        'specializzazione': medico[4] or ''
+    }
+    return redirect(url_for('mostra_medico_index'))
     
     # Se arriviamo qui, l'email esiste. Ora controlliamo la password
     if check_password_hash(medico[3], password):
@@ -418,12 +479,14 @@ def login_medico():
 def mostra_medico_index():
     if 'medico_data' not in session:
         return redirect(url_for('mostra_login_medico'))
-    return render_template('medico_index.html')
+    return render_template('medico_index.html', medico=session['medico_data'])
 @app.route('/area-medico')
 def mostra_area_medico():
     return render_template('dimo_medico.html')
 @app.route('/login-medico')
 def mostra_login_medico():
+    if 'medico_data' in session:
+        return redirect(url_for('mostra_medico_index'))
     return render_template('medico_login.html')
 
 @app.route('/registrazione-medico')
@@ -434,7 +497,7 @@ def visualizza_medici():
     if not session.get('is_admin'):
         return redirect(url_for('mostra_login'))
     
-    conn = sqlite3.connect('medici.db')
+    conn = sqlite3.connect(db_path('medici.db'))
     cursor = conn.cursor()
     
     # Debug: verifica se la tabella esiste prima di fare la query
@@ -457,7 +520,7 @@ def elimina_medico(codice):
         return "Non autorizzato", 403
 
     # Connettiti al database dei medici
-    conn = sqlite3.connect('medici.db')
+    conn = sqlite3.connect(db_path('medici.db'))
     cursor = conn.cursor()
     
     # Esegui l'eliminazione
@@ -471,4 +534,5 @@ def elimina_medico(codice):
     # Reindirizza alla pagina che elenca i medici (ad esempio 'elenco_medici')
     return redirect(url_for('visualizza_medici'))
 if __name__ == '__main__':
-    app.run(debug=True, port=5000)
+    debug_mode = os.environ.get('FLASK_DEBUG', '0') == '1'
+    app.run(debug=debug_mode, port=int(os.environ.get('PORT', 5000)))
