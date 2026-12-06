@@ -84,7 +84,7 @@
                                 <option value="traumatico">Traumatico</option>
                                 <option value="influenzale">Influenzale</option>
                                 <option value="avvelenamento">Avvelenamento</option>
-                                <option value="avvelenamento">Altro</option>
+                                <option value="altro">Altro</option>
                             </select>
                         </div>
                         <div id="campo-opzionale" class="form-group" >
@@ -136,9 +136,9 @@
                             </div>
                         </div>
                         
-                        <a href="/download/ricetta-123.pdf" class="btn-primary" style="text-decoration: none; display: flex; align-items: center; gap: 8px;">
+                        <button class="btn-primary" type="button" style="display: flex; align-items: center; gap: 8px; opacity: 0.7; cursor: not-allowed;" disabled title="Download disponibile prossimamente">
                             <i data-lucide="download" style="width: 16px; height: 16px;"></i> PDF
-                        </a>
+                        </button>
                     </div>
                     
                     <div class="ricetta-card">
@@ -212,7 +212,7 @@
                                 <div class="form-group">
                                     <label for="telefono">Numero di Telefono</label>
                                     <div style="position: relative; display: flex; align-items: center;">
-                                        <input type="tel" class="profile-input" id="telefono" name="telefono" value="{{ utente.telefono }}" readonly>
+                                        <input type="tel" class="profile-input" id="telefono" name="telefono" value="{{ utente.telefono or '' }}" readonly>
                                         <i data-lucide="pencil" id="edit-telefono" style="cursor: pointer; margin-left: 10px; color: #636e72;" 
                                         onclick="abilitaModifica('telefono')"></i>
                                         <i data-lucide="x" id="cancel-telefono" style="display: none; color: #e53e3e;" onclick="annullaModifica('telefono')"></i>
@@ -421,9 +421,9 @@
                     if (!emailRegex.test(data.email)) messaggiDiErrore.push("Formato email non valido.");
                 }
 
-                if (campiModificati.includes('telefono')) {
-                    const telRegex = /^\d{10}$/;
-                    if (!telRegex.test(data.telefono)) messaggiDiErrore.push("Il numero di telefono deve essere di 10 cifre.");
+                if (campiModificati.includes('telefono') && data.telefono) {
+                    const telRegex = /^[+]?[\d\s]{9,15}$/;
+                    if (!telRegex.test(data.telefono)) messaggiDiErrore.push("Numero di telefono non valido.");
                 }
 
                 if (messaggiDiErrore.length > 0) {
@@ -692,19 +692,36 @@
             function aggiornaListaSegnalazioni() {
                 const lista = document.getElementById('lista-segnalazioni');
                 const storico = JSON.parse(localStorage.getItem('segnalazioni') || '[]');
-                
-                if (storico.length > 0) {
-                    document.getElementById('nessuna-segnalazione').style.display = 'none';
-                    lista.innerHTML = storico.map(s => `
-                        <div class="card" style="padding: 10px; border: 1px solid #ddd; margin-bottom: 10px; border-radius: 5px;">
-                            <strong>${s.data}</strong> - Sintomo: ${s.tipo} (Durata: ${s.durata})
-                        </div>
-                    `).join('');
+                if (!lista) return;
+
+                if (storico.length === 0) {
+                    lista.innerHTML = '<p id="nessuna-segnalazione">Nessuna segnalazione inviata finora.</p>';
+                    return;
                 }
+
+                lista.innerHTML = storico.map(s => `
+                    <div class="card" style="padding: 10px; border: 1px solid #ddd; margin-bottom: 10px; border-radius: 5px;">
+                        <strong>${s.data}</strong> - Sintomo: ${s.tipo} (Durata: ${s.durata || 'N/D'})
+                    </div>
+                `).join('');
             }
 
             // Chiamala all'avvio
             aggiornaListaSegnalazioni();
+
+            function inviaMessaggio() {
+                const input = document.getElementById('input-messaggio');
+                const chat = document.getElementById('chat-box');
+                if (!input || !chat) return;
+                const testo = input.value.trim();
+                if (!testo) return;
+                const div = document.createElement('div');
+                div.className = 'msg utente';
+                div.textContent = testo;
+                chat.appendChild(div);
+                input.value = '';
+                chat.scrollTop = chat.scrollHeight;
+            }
 
                                     
     </script>

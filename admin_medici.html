@@ -87,8 +87,9 @@
                         <td>{{ medico[3] }}</td>
                         <td>{{ medico[4] }}</td>
                         <td>
-                            <button type="button" 
-                                    onclick="openModal('/admin/elimina-medico/{{ medico[0] }}')" 
+                            <button type="button"
+                                    data-action="{{ url_for('elimina_medico', codice=medico[0]) }}"
+                                    onclick="openModal(this.dataset.action)"
                                     style="background: #ef4444; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer;">
                                 Rimuovi
                             </button>
